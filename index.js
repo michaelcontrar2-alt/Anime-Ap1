@@ -63,7 +63,7 @@ async function cachedWatch(cacheKey, handlerFn, ttl = WATCH_TTL) {
   finally { watchInflight.delete(cacheKey); }
 }
 
-export default {
+const worker = {
   async fetch(request, env) {
     const url  = new URL(request.url);
     const path = url.pathname;
@@ -288,5 +288,36 @@ export default {
         "/watch/anipm/:id/sub|dub/anipm-:ep",
       ],
     });
+  },
+};
+
+
+// Apply CORS headers consistently to JSON and provider responses.
+function withCors(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", "*");
+  headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Range");
+  headers.set("Access-Control-Expose-Headers", "Accept-Ranges, Content-Length, Content-Range, Content-Type");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return withCors(await worker.fetch(request, env));
+    } catch (error) {
+      return withCors(new Response(JSON.stringify({
+        error: "Internal server error",
+        detail: error instanceof Error ? error.message : String(error),
+      }), {
+        status: 500,
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+      }));
+    }
   },
 };
