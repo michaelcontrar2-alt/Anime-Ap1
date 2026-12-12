@@ -12,6 +12,7 @@ import kaaHandler                  from "./providers/kickassanime.js";
 import animedunyaHandler           from "./providers/animedunya.js";
 import animeonsenHandler           from "./providers/animeonsen.js";
 import anipmHandler                from "./providers/anipm.js";
+import { searchTioAnime, latestTioAnime, getTioAnimeInfo, getTioAnimeServers } from "./providers/tioanime.js";
 import { getEpisodesResponse, getFilteredEpisodesResponse } from "./core/episode-cache.js";
 import { resolveProviders }         from "./core/episode-strategy.js";
 import { getAsync, setAsync, isFresh, mapTTL, WATCH_TTL, _CACHE_ENABLED } from "./core/smartcache.js";
@@ -77,6 +78,26 @@ export default {
           "Access-Control-Allow-Headers": "*",
         },
       });
+    }
+
+    if (path === "/tioanime/latest") {
+      try { return json(await latestTioAnime()); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    if (path === "/tioanime/search") {
+      const q = url.searchParams.get("q") || "";
+      try { return json(await searchTioAnime(q)); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    let m = path.match(/^\\/tioanime\\/info\\/([\\w-]+)\\/?$/);
+    if (m) {
+      try { return json(await getTioAnimeInfo(m[1])); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    m = path.match(/^\\/tioanime\\/servers\\/([\\w-]+)\\/(\\d+)\\/?$/);
+    if (m) {
+      try { return json(await getTioAnimeServers(m[1], m[2])); }
+      catch (e) { return json({ error: e.message }, 502); }
     }
 
     let m = path.match(/^\/map\/(\d+)\/?$/);
@@ -268,8 +289,13 @@ export default {
         "animedunya",
         "animeonsen",
         "anipm",
+        "tioanime",
       ],
       routes: [
+        "/tioanime/latest",
+        "/tioanime/search?q=:query",
+        "/tioanime/info/:slug",
+        "/tioanime/servers/:slug/:episode",
         "/map/:anilistId",
         "/episodes/:anilistId",
         "/episodes/:provider[/:provider...]/:anilistId?map=true|false",
