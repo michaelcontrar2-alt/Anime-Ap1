@@ -52,7 +52,7 @@ function parseCards(source) {
   return result.filter(item => !seen.has(item.id) && seen.add(item.id));
 }
 function readArray(source, name) {
-  const marker = new RegExp("(?:var|let|const)\\\\s+" + name + "\\\\s*=\\\\s*").exec(source);
+  const marker = new RegExp("(?:var|let|const)\\s+" + name + "\\s*=\\s*").exec(source);
   if (!marker) return null;
   const start = marker.index + marker[0].length;
   if (source[start] !== "[") return null;
