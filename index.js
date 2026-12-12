@@ -89,18 +89,18 @@ export default {
       try { return json(await searchTioAnime(q)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    let m = path.match(/^\\/tioanime\\/info\\/([\\w-]+)\\/?$/);
+    let m = path.match(/^\/tioanime\/info\/([\w-]+)\/?$/);
     if (m) {
       try { return json(await getTioAnimeInfo(m[1])); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    m = path.match(/^\\/tioanime\\/servers\\/([\\w-]+)\\/(\\d+)\\/?$/);
+    m = path.match(/^\/tioanime\/servers\/([\w-]+)\/(\d+)\/?$/);
     if (m) {
       try { return json(await getTioAnimeServers(m[1], m[2])); }
       catch (e) { return json({ error: e.message }, 502); }
     }
 
-    let m = path.match(/^\/map\/(\d+)\/?$/);
+    m = path.match(/^\/map\/(\d+)\/?$/);
     if (m) {
       const anilistId = m[1];
       const cacheKey  = `map:${anilistId}`;
