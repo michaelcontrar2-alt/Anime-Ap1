@@ -52,9 +52,26 @@ function parseCards(source) {
   return result.filter(item => !seen.has(item.id) && seen.add(item.id));
 }
 function readArray(source, name) {
-  const match = source.match(new RegExp("(?:var|let|const)\\s+" + name + "\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;"));
-  if (!match) return null;
-  try { return JSON.parse(match[1]); } catch { return null; }
+  const marker = new RegExp("(?:var|let|const)\\\\s+" + name + "\\\\s*=\\\\s*").exec(source);
+  if (!marker) return null;
+  const start = marker.index + marker[0].length;
+  if (source[start] !== "[") return null;
+  let depth = 0, quote = null, escaped = false;
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+    if (ch === "[") depth++;
+    else if (ch === "]" && --depth === 0) {
+      try { return JSON.parse(source.slice(start, i + 1)); } catch { return null; }
+    }
+  }
+  return null;
 }
 
 export async function searchTioAnime(query) {
