@@ -35,6 +35,16 @@ function clean(value = "") {
 function absolute(value) {
   try { return value ? new URL(value, BASE).href : null; } catch { return null; }
 }
+function imageFrom(markup = "") {
+  const attrs = ["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset"];
+  for (const name of attrs) {
+    const re = new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)[\"']", "i");
+    const value = markup.match(re)?.[1];
+    if (value) return value.split(",")[0].trim().split(/\\s+/)[0];
+  }
+  const css = markup.match(/background-image\\s*:\\s*url\\([\\"']?([^\\"')]+)[\\"']?\\)/i)?.[1];
+  return css || null;
+}
 function safeSlug(value) {
   const slug = String(value || "").replace(/^\/+|\/+$/g, "");
   if (!/^[\w-]+$/.test(slug)) throw new Error("Identificador Latanime no válido");
@@ -65,8 +75,7 @@ function parseCards(html) {
       || inner.replace(/<img[^>]*>/gi, " ");
     const title = clean(titleRaw);
     if (!title) continue;
-    const image = inner.match(/(?:data-src|data-lazy-src|src)=["']([^"']+)["']/i)?.[1]
-      || attrs.match(/data-src=["']([^"']+)["']/i)?.[1];
+    const image = imageFrom(inner) || imageFrom(attrs);
     seen.add(id);
     out.push({ id, title, poster: absolute(image), source: "Latanime", audio: "dub" });
   }
