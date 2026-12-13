@@ -23,7 +23,7 @@ function serveStatic(res, entry) {
     let body;
     if (entry.animeNova) {
       const encoded = [0,1,2,3,4,5,6].map(i => readFileSync(join(__dir, `docs/animenova/part${i}.txt`), "utf8")).join("");
-      body = gunzipSync(Buffer.from(encoded, "base64")).toString("utf8");
+      body = gunzipSync(Buffer.from(encoded, "base64")).toString("utf8").replaceAll("Lumivo", "AnimeNova");
     } else {
       body = readFileSync(join(__dir, entry.file), "utf8").replaceAll("{{API_VERSION}}", API_VERSION);
     }
