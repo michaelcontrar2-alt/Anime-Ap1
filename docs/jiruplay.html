@@ -31,16 +31,74 @@ main{max-width:1360px;margin:auto;padding:28px 26px 100px}.hero{position:relativ
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),base=location.origin;
-let catalog=[],itemIndex=new Map(),current=null,serverList=[],serverIndex=-1,selectedEpisode=null,audioMode='sub',hls=null,autoTimer=null,activeFilter='all',lastSearch='',allowUserOpen=false,searchSeq=0,playSeq=0;
-async function api(path){const r=await fetch(base+path,{headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({error:'Respuesta inválida'}));if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
+let catalog=[],itemIndex=new Map(),current=null,serverList=[],serverIndex=-1,selectedEpisode=null,audioMode='sub',hls=null,autoTimer=null,activeFilter='all',lastSearch='',allowUserOpen=false,searchSeq=0,playSeq=0,detailSeq=0,serverReqSeq=0,catalogSeq=0;
+async function api(path){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const r=await fetch(base+path,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});
+  const raw=await r.text();let data;
+  try{data=raw?JSON.parse(raw):{};}catch{throw Error('El servidor devolvió una respuesta inválida (HTTP '+r.status+').');}
+  if(!r.ok)throw Error(data.error||('Error HTTP '+r.status));
+  return data;
+ }catch(e){
+  if(e.name==='AbortError')throw Error('La fuente tardó demasiado en responder. Inténtalo otra vez.');
+  throw e;
+ }finally{clearTimeout(timer);}
+}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function norm(x,source){return {id:x.id||x.slug,title:x.title||'Anime',cover:x.poster||x.preview||x.cover||'',episode:x.episode||0,source:source||x.source||'TioAnime',audio:source==='Latanime'?'dub':'sub'}}
 function card(a){return '<article class="card" data-id="'+esc(a.id)+'" data-source="'+esc(a.source)+'"><div class="poster"><img loading="lazy" src="'+esc(a.cover)+'" onerror="this.style.opacity=.12"><span class="sourceTag">'+(a.audio==='dub'?'LATINO':'SUB')+'</span></div><strong>'+esc(a.title)+'</strong><small>'+esc(a.source)+(a.episode?' · Ep. '+a.episode:'')+'</small></article>'}
 function paint(node,items){items.forEach(a=>itemIndex.set(a.source+':'+a.id,a));$(node).innerHTML=items.map(card).join('');$(node).querySelectorAll('.card').forEach(el=>el.onclick=()=>openAnime(el.dataset.id,el.dataset.source))}
 function filtered(items){return items.filter(a=>activeFilter==='all'||a.audio===activeFilter)}
-async function load(){ $('status').textContent='Cargando fuentes…';const results=await Promise.allSettled([api('/tioanime/latest'),api('/latanime/latest')]);catalog=[];if(results[0].status==='fulfilled'){const a=Array.isArray(results[0].value)?results[0].value:[];catalog.push(...a.map(x=>norm(x,'TioAnime')))}if(results[1].status==='fulfilled'){const a=Array.isArray(results[1].value)?results[1].value:[];catalog.push(...a.map(x=>norm(x,'Latanime')))}const seen=new Set();catalog=catalog.filter(a=>a.id&&!seen.has(a.source+':'+a.id)&&seen.add(a.source+':'+a.id));paint('latest',filtered(catalog));$('status').textContent=catalog.length+' títulos · '+(results.filter(x=>x.status==='fulfilled').length)+' fuentes activas';if(!catalog.length)toast('No se pudo cargar ninguna fuente')}
-async function findAnime(){const q=$('search').value.trim();if(q.length<2){$('searchStatus').textContent='Escribe al menos 2 caracteres';return;}const seq=++searchSeq;lastSearch=q;$('searchStatus').textContent='Buscando en ambas fuentes…';const results=await Promise.allSettled([api('/tioanime/search?q='+encodeURIComponent(q)),api('/latanime/search?q='+encodeURIComponent(q))]);if(seq!==searchSeq)return;let items=[];if(results[0].status==='fulfilled')items.push(...(Array.isArray(results[0].value)?results[0].value:[]).map(x=>norm(x,'TioAnime')));if(results[1].status==='fulfilled')items.push(...(Array.isArray(results[1].value)?results[1].value:[]).map(x=>norm(x,'Latanime')));const seen=new Set();items=items.filter(a=>a.id&&!seen.has(a.source+':'+a.id)&&seen.add(a.source+':'+a.id));paint('results',filtered(items));$('searchStatus').textContent=items.length+' resultados'}
-async function openAnime(id,source){current=itemIndex.get(source+':'+id)||catalog.find(a=>a.id===id&&a.source===source)||{id,title:id,source};$('overlay').classList.add('show');$('title').textContent=current.title;$('cover').src=current.cover||'';$('desc').textContent='Cargando información…';$('episodes').innerHTML='';$('servers').innerHTML='';stopPlayer();try{const isDub=source==='Latanime';const info=await api((isDub?'/latanime/info/':'/tioanime/info/')+encodeURIComponent(id));current={...current,...info,source};$('title').textContent=info.title||current.title;$('cover').src=info.poster||current.cover;$('desc').textContent=info.synopsis||'Sin sinopsis';$('meta').textContent=(info.genres||[]).join(' · ')+' · '+(isDub?'Fuente de doblaje latino':'Fuente de subtítulos');const eps=info.episodes||[];$('episodes').innerHTML=eps.map((e,i)=>'<button data-index="'+i+'">'+esc(e.title||('Episodio '+e.episode))+'</button>').join('');$('episodes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ep=eps[Number(b.dataset.index)];$('episodes').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadServers(ep)});$('playStatus').textContent=eps.length+' episodios disponibles';audioMode=isDub?'dub':'sub';$('subMode').classList.toggle('active',!isDub);$('dubMode').classList.toggle('active',isDub);$('audioStatus').textContent=isDub?'Fuente seleccionada: Latanime · audio latino según disponibilidad del episodio.':'Fuente seleccionada: TioAnime · versión subtitulada según disponibilidad.';}catch(e){$('desc').textContent='No se pudo cargar el detalle: '+e.message}}
+async function load(){
+ const seq=++catalogSeq;$('status').textContent='Conectando con las fuentes…';
+ $('refresh').disabled=true;$('refresh').textContent='Cargando…';
+ const results=await Promise.allSettled([api('/tioanime/latest'),api('/latanime/latest')]);
+ if(seq!==catalogSeq)return;
+ catalog=[];
+ if(results[0].status==='fulfilled'&&Array.isArray(results[0].value))catalog.push(...results[0].value.map(x=>norm(x,'TioAnime')));
+ if(results[1].status==='fulfilled'&&Array.isArray(results[1].value))catalog.push(...results[1].value.map(x=>norm(x,'Latanime')));
+ const seen=new Set();catalog=catalog.filter(a=>a.id&&!seen.has(a.source+':'+a.id)&&seen.add(a.source+':'+a.id));
+ paint('latest',filtered(catalog));
+ const ok=results.filter(x=>x.status==='fulfilled').length;
+ $('status').textContent=catalog.length+' títulos · '+ok+'/2 fuentes activas';
+ if(!catalog.length)$('status').textContent='No se pudo conectar. Pulsa Actualizar para reintentar.';
+ else if(ok<2)$('status').textContent+=' · Una fuente no respondió';
+ $('refresh').disabled=false;$('refresh').textContent='↻ Actualizar';
+}
+async function findAnime(){
+ const q=$('search').value.trim();
+ if(q.length<2){$('searchStatus').textContent='Escribe al menos 2 caracteres';return;}
+ const seq=++searchSeq;lastSearch=q;$('go').disabled=true;$('go').textContent='Buscando…';$('searchStatus').textContent='Buscando…';
+ const results=await Promise.allSettled([api('/tioanime/search?q='+encodeURIComponent(q)),api('/latanime/search?q='+encodeURIComponent(q))]);
+ if(seq!==searchSeq)return;
+ let items=[];
+ if(results[0].status==='fulfilled'&&Array.isArray(results[0].value))items.push(...results[0].value.map(x=>norm(x,'TioAnime')));
+ if(results[1].status==='fulfilled'&&Array.isArray(results[1].value))items.push(...results[1].value.map(x=>norm(x,'Latanime')));
+ const seen=new Set();items=items.filter(a=>a.id&&!seen.has(a.source+':'+a.id)&&seen.add(a.source+':'+a.id));
+ paint('results',filtered(items));
+ const ok=results.filter(x=>x.status==='fulfilled').length;
+ $('searchStatus').textContent=items.length+' resultados'+(ok<2?' · una fuente no respondió':'');
+ if(!ok)$('searchStatus').textContent='No se pudo conectar con las fuentes. Intenta de nuevo.';
+ $('go').disabled=false;$('go').textContent='Buscar';
+}
+async function openAnime(id,source){
+ const seq=++detailSeq;serverReqSeq++;current=itemIndex.get(source+':'+id)||catalog.find(a=>a.id===id&&a.source===source)||{id,title:id,source};
+ $('overlay').classList.add('show');$('title').textContent=current.title;$('cover').src=current.cover||'';$('desc').textContent='Cargando información…';
+ $('meta').textContent='';$('episodes').innerHTML='';$('servers').innerHTML='';$('playStatus').textContent='Consultando episodios…';stopPlayer();
+ try{
+  const isDub=source==='Latanime',info=await api((isDub?'/latanime/info/':'/tioanime/info/')+encodeURIComponent(id));
+  if(seq!==detailSeq)return;
+  current={...current,...info,source};$('title').textContent=info.title||current.title;$('cover').src=info.poster||current.cover;$('desc').textContent=info.synopsis||'Sin sinopsis';
+  $('meta').textContent=(info.genres||[]).join(' · ')+' · '+(isDub?'Fuente de doblaje latino':'Fuente de subtítulos');
+  const eps=Array.isArray(info.episodes)?info.episodes:[];
+  $('episodes').innerHTML=eps.map((e,i)=>'<button data-index="'+i+'">'+esc(e.title||('Episodio '+e.episode))+'</button>').join('');
+  $('episodes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ep=eps[Number(b.dataset.index)];$('episodes').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadServers(ep);});
+  $('playStatus').textContent=eps.length?eps.length+' episodios disponibles':'No se encontraron episodios para este anime.';
+  audioMode=isDub?'dub':'sub';$('subMode').classList.toggle('active',!isDub);$('dubMode').classList.toggle('active',isDub);
+  $('audioStatus').textContent=isDub?'Fuente seleccionada: Latanime · audio latino según disponibilidad del episodio.':'Fuente seleccionada: TioAnime · versión subtitulada según disponibilidad.';
+ }catch(e){if(seq!==detailSeq)return;$('desc').textContent='No se pudo cargar el detalle: '+e.message;$('playStatus').textContent='Puedes cerrar e intentar de nuevo.';}
+}
 async function setAudioMode(mode){if(!current)return;if(mode===audioMode&&((mode==='dub'&&current.source==='Latanime')||(mode==='sub'&&current.source==='TioAnime')))return;audioMode=mode;$('subMode').classList.toggle('active',mode==='sub');$('dubMode').classList.toggle('active',mode==='dub');const wanted=mode==='dub'?'Latanime':'TioAnime';if(current.source===wanted){$('audioStatus').textContent='Esta fuente ya está seleccionada. El audio depende del episodio.';return;}const title=current.title;$('audioStatus').textContent='Buscando el mismo anime en '+wanted+'…';try{const data=await api('/'+(mode==='dub'?'latanime':'tioanime')+'/search?q='+encodeURIComponent(title));const rows=Array.isArray(data)?data:[];const key=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const exact=rows.find(x=>key(x.title)===key(title));if(!exact){$('audioStatus').textContent='No se encontró este anime en '+wanted+'. Se mantiene la fuente actual.';audioMode=current.source==='Latanime'?'dub':'sub';$('subMode').classList.toggle('active',audioMode==='sub');$('dubMode').classList.toggle('active',audioMode==='dub');return;}await openAnime(exact.id||exact.slug,wanted);}catch(e){$('audioStatus').textContent='No se pudo cambiar de fuente: '+e.message}}
 function stopPlayer(){playSeq++;clearTimeout(autoTimer);if(hls){try{hls.destroy()}catch{}hls=null}const v=$('jiruvideo');if(v){v.pause();v.removeAttribute('src');v.load()}$('playerStage').innerHTML='<div class="playerempty">▶<br>Elige un episodio para comenzar</div>';$('playerLabel').textContent='Selecciona un episodio';$('openSource').hidden=true}
 function showPlayerError(message){$('playerLabel').textContent='Error de reproducción';$('playStatus').textContent=message+'. Probando el siguiente servidor…';}
@@ -49,10 +107,27 @@ function playCurrent(){if(serverIndex<0||serverIndex>=serverList.length)return;c
 const direct=/\.(mp4|webm|m3u8)(?:$|[?#])/i.test(url)||s.type==='hls'||s.type==='mp4'||s.type==='video';
 if(direct){$('playerStage').innerHTML='<video id="jiruvideo" class="playerframe" controls playsinline webkit-playsinline preload="metadata"></video>';const v=$('jiruvideo');v.addEventListener('error',()=>{if(seq===playSeq)fallback('El navegador no pudo cargar el vídeo')});v.addEventListener('loadedmetadata',()=>clearTimeout(autoTimer),{once:true});v.addEventListener('canplay',()=>{$('playerLabel').textContent='server'+(serverIndex+1)+' · listo';clearTimeout(autoTimer);},{once:true});if(/\.m3u8(?:$|[?#])/i.test(url)||s.type==='hls'){if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;}else if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&seq===playSeq)fallback('Falló la transmisión HLS ('+data.type+')')});}else{fallback('Este navegador no admite HLS');return;}}else{v.src=url;}autoTimer=setTimeout(()=>{if(seq===playSeq&&$('playerLabel').textContent.includes('cargando'))fallback('El vídeo tardó demasiado en responder');},18000);v.play().catch(()=>{$('playerLabel').textContent='Pulsa reproducir · server'+(serverIndex+1)});}else{$('playerStage').innerHTML='<iframe id="jiruiframe" class="playerframe" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"></iframe>';const frame=$('jiruiframe');frame.src=url;frame.onload=()=>{$('playerLabel').textContent='server'+(serverIndex+1)+' · cargado';clearTimeout(autoTimer)};frame.onerror=()=>fallback('No se pudo abrir el servidor');autoTimer=setTimeout(()=>{if(seq===playSeq&&$('playerLabel').textContent.includes('cargando'))fallback('El servidor no respondió');},20000);}
 $('playStatus').textContent='Servidor seleccionado: server'+(serverIndex+1)+'. Si no inicia, se probará el siguiente.'}
-async function loadServers(ep){selectedEpisode=ep;stopPlayer();serverList=[];serverIndex=-1;$('playStatus').textContent='Cargando servidores…';$('servers').innerHTML='';try{const isDub=current.source==='Latanime';const path=isDub?'/latanime/servers/'+encodeURIComponent(ep.id):'/tioanime/servers/'+encodeURIComponent(current.id)+'/'+Number(ep.episode);const data=await api(path);serverList=(data.servers||[]).filter(s=>s.url&&/^https?:\/\//i.test(s.url));$('servers').innerHTML=serverList.map((s,i)=>'<button data-index="'+i+'">server'+(i+1)+'</button>').join('');$('servers').querySelectorAll('button').forEach(b=>b.onclick=()=>{serverIndex=Number(b.dataset.index);playCurrent()});$('playStatus').textContent=serverList.length?serverList.length+' servidores disponibles':'No se encontraron servidores para este episodio';if(serverList.length){serverIndex=0;playCurrent();}}catch(e){$('playStatus').textContent='No se pudieron cargar los servidores: '+e.message}}
+async function loadServers(ep){
+ const seq=++serverReqSeq,owner=current,source=owner?.source;selectedEpisode=ep;stopPlayer();serverList=[];serverIndex=-1;
+ $('playStatus').textContent='Cargando servidores…';$('servers').innerHTML='';$('prevServer').disabled=true;$('nextServer').disabled=true;$('retryServer').disabled=true;
+ try{
+  const isDub=source==='Latanime';
+  const path=isDub?'/latanime/servers/'+encodeURIComponent(ep.id):'/tioanime/servers/'+encodeURIComponent(owner.id)+'/'+Number(ep.episode);
+  const data=await api(path);
+  if(seq!==serverReqSeq||owner!==current||selectedEpisode!==ep)return;
+  serverList=(data.servers||[]).filter(s=>s.url&&/^https?:\/\//i.test(s.url));
+  $('servers').innerHTML=serverList.map((s,i)=>'<button data-index="'+i+'">server'+(i+1)+'</button>').join('');
+  $('servers').querySelectorAll('button').forEach(b=>b.onclick=()=>{serverIndex=Number(b.dataset.index);playCurrent();});
+  $('playStatus').textContent=serverList.length?serverList.length+' servidores disponibles':'No se encontraron servidores para este episodio.';
+  if(serverList.length){serverIndex=0;playCurrent();}
+ }catch(e){
+  if(seq!==serverReqSeq||owner!==current)return;
+  $('playStatus').textContent='No se pudieron cargar los servidores: '+e.message+' Pulsa el episodio para reintentar.';
+ }
+}
 $('prevServer').onclick=()=>{if(serverIndex>0){serverIndex--;playCurrent()}};$('nextServer').onclick=()=>{if(serverIndex<serverList.length-1){serverIndex++;playCurrent()}};$('retryServer').onclick=()=>playCurrent();$('subMode').onclick=()=>setAudioMode('sub');$('dubMode').onclick=()=>setAudioMode('dub');
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
-$('go').onclick=findAnime;$('search').addEventListener('keydown',e=>{if(e.key==='Enter')findAnime()});$('refresh').onclick=load;$('close').onclick=()=>{$('overlay').classList.remove('show');stopPlayer()};$('overlay').onclick=e=>{if(e.target===$('overlay')){$('overlay').classList.remove('show');stopPlayer()}};$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));paint('latest',filtered(catalog));if(lastSearch)findAnime()});
+$('go').onclick=findAnime;$('search').addEventListener('keydown',e=>{if(e.key==='Enter')findAnime()});$('refresh').onclick=load;$('close').onclick=()=>{detailSeq++;serverReqSeq++;$('overlay').classList.remove('show');stopPlayer()};$('overlay').onclick=e=>{if(e.target===$('overlay')){detailSeq++;serverReqSeq++;$('overlay').classList.remove('show');stopPlayer()}};$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));paint('latest',filtered(catalog));if(lastSearch)findAnime()});
 // Bloqueo local de pop-ups/redirects en la ventana principal; los iframes quedan aislados con sandbox.
 const safeOpen=window.open.bind(window);window.open=(url,target,features)=>{if(allowUserOpen&&target==='_blank'&&url&&/^https?:/i.test(url))return safeOpen(url,'_blank','noopener,noreferrer');return null};
 load();
