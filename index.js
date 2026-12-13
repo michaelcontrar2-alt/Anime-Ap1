@@ -312,6 +312,7 @@ export default {
         "animeonsen",
         "anipm",
         "tioanime",
+        "latanime",
       ],
       routes: [
         "/tioanime/latest",
