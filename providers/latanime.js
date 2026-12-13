@@ -36,11 +36,14 @@ function absolute(value) {
   try { return value ? new URL(value, BASE).href : null; } catch { return null; }
 }
 function imageFrom(markup = "") {
-  const attrs = ["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset"];
-  for (const name of attrs) {
-    const re = new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)[\"']", "i");
-    const value = markup.match(re)?.[1];
-    if (value) return value.split(",")[0].trim().split(/\s+/)[0];
+  const allowed = new Set(["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset","data-poster","data-thumb"]);
+  const re = /\b([a-z-]+)\s*=\s*(["'])(.*?)\2/gi;
+  let match;
+  while ((match = re.exec(markup))) {
+    if (!allowed.has(match[1].toLowerCase())) continue;
+    const value = match[3].trim();
+    if (!value) continue;
+    return value.split(",")[0].trim().split(/\s+/)[0];
   }
   const css = markup.match(/background-image\s*:\s*url\(([^)]+)\)/i)?.[1]?.replace(/["']/g, "");
   return css || null;
