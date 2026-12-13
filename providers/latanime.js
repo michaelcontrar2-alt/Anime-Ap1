@@ -40,9 +40,9 @@ function imageFrom(markup = "") {
   for (const name of attrs) {
     const re = new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)[\"']", "i");
     const value = markup.match(re)?.[1];
-    if (value) return value.split(",")[0].trim().split(/\\s+/)[0];
+    if (value) return value.split(",")[0].trim().split(/\s+/)[0];
   }
-  const css = markup.match(/background-image\\s*:\\s*url\\([\\"']?([^\\"')]+)[\\"']?\\)/i)?.[1];
+  const css = markup.match(/background-image\s*:\s*url\(([^)]+)\)/i)?.[1]?.replace(/["']/g, "");
   return css || null;
 }
 function safeSlug(value) {
