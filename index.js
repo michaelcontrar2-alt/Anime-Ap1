@@ -82,33 +82,13 @@ export default {
       });
     }
 
-    if (path === "/anilist/catalog") {
-      try {
-        const query = `query { Page(page:1,perPage:50) { media(type:ANIME, sort:[TRENDING_DESC,POPULARITY_DESC]) { id idMal title { romaji english native } synonyms coverImage { extraLarge large } bannerImage seasonYear format episodes averageScore genres description(asHtml:false) siteUrl } } }`;
-        const upstream = await fetch("https://graphql.anilist.co", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "AnimeNova/1.0" },
-          body: JSON.stringify({ query }),
-          signal: AbortSignal.timeout(12000),
-        });
-        if (!upstream.ok) throw new Error(`AniList HTTP ${upstream.status}`);
-        const payload = await upstream.json();
-        const media = payload?.data?.Page?.media;
-        if (!Array.isArray(media)) throw new Error("AniList returned an invalid catalog");
-        return json(media, 200);
-      } catch (e) {
-        return json({ error: "AniList catalog unavailable", detail: e.message }, 502);
-      }
-    }
-
-    if (path === "/anilist/search") {\n      const term = (url.searchParams.get("q") || "").trim().slice(0, 100);\n      if (term.length < 2) return json([]);\n      try {\n        const query = \`query ($search: String) { Page(page:1,perPage:6) { media(search:$search,type:ANIME,sort:SEARCH_MATCH) { id title { romaji english native } synonyms coverImage { extraLarge large } bannerImage seasonYear averageScore genres description(asHtml:false) } } }\`;\n        const upstream = await fetch("https://graphql.anilist.co", {\n          method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "AnimeNova/1.0" },\n          body: JSON.stringify({ query, variables: { search: term } }), signal: AbortSignal.timeout(10000),\n        });\n        if (!upstream.ok) throw new Error(\`AniList HTTP \${upstream.status}\`);\n        const payload = await upstream.json();\n        return json(payload?.data?.Page?.media || []);\n      } catch (e) { return json({ error: "AniList search unavailable", detail: e.message }, 502); }\n    }\n\n    if (path === "/image") {
+    if (path === "/image") {
       try {
         const raw = url.searchParams.get("url") || "";
         const target = new URL(raw);
         const host = target.hostname.toLowerCase();
         const allowed = host === "latanime.org" || host.endsWith(".latanime.org") ||
-          host === "tioanime.com" || host.endsWith(".tioanime.com") ||
-          host === "anilist.co" || host.endsWith(".anilist.co");
+          host === "tioanime.com" || host.endsWith(".tioanime.com");
         if (!allowed || !/^https?:$/.test(target.protocol)) return new Response("Forbidden", { status: 403 });
         const upstream = await wreqFetch(target.href, {
           session: "anime-images", browser: "chrome_149", os: "windows",
