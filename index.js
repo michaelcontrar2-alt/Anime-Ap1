@@ -109,12 +109,14 @@ export default {
       try { return json(await searchLatanime(url.searchParams.get("q") || "", url.searchParams.get("page") || 1)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    const latInfo = path.startsWith("/latanime/info/") ? path.slice("/latanime/info/".length).replace(/\\/$/, "") : "";
+    const latInfoRaw = path.startsWith("/latanime/info/") ? path.slice("/latanime/info/".length) : "";
+    const latInfo = latInfoRaw.endsWith("/") ? latInfoRaw.slice(0, -1) : latInfoRaw;
     if (latInfo) {
       try { return json(await getLatanimeInfo(latInfo)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    const latEpisode = path.startsWith("/latanime/servers/") ? path.slice("/latanime/servers/".length).replace(/\\/$/, "") : "";
+    const latEpisodeRaw = path.startsWith("/latanime/servers/") ? path.slice("/latanime/servers/".length) : "";
+    const latEpisode = latEpisodeRaw.endsWith("/") ? latEpisodeRaw.slice(0, -1) : latEpisodeRaw;
     if (latEpisode) {
       try { return json(await getLatanimeServers(latEpisode)); }
       catch (e) { return json({ error: e.message }, 502); }
