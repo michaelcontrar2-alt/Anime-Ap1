@@ -36,14 +36,20 @@ function absolute(value) {
   try { return value ? new URL(value, BASE).href : null; } catch { return null; }
 }
 function imageFrom(markup = "") {
-  const attrs = ["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset"];
-  for (const name of attrs) {
-    const re = new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)[\"']", "i");
-    const value = markup.match(re)?.[1];
-    if (value) return value.split(",")[0].trim().split(/\s+/)[0];
+  const names = ["data-poster","data-image","data-original-src","data-lazy-src","data-src","data-original","data-lazy","data-thumb","data-bg","data-background","srcset","data-srcset","src"];
+  const found = [];
+  for (const name of names) {
+    const re = new RegExp("\\b" + name + "\\s*=\\s*[\\"']([^\\"']+)[\\"']", "gi");
+    let m;
+    while ((m = re.exec(markup))) {
+      const raw = m[1].trim();
+      const candidates = raw.split(",").map(x => x.trim().split(/\s+/)[0]).filter(Boolean);
+      if (candidates.length) found.push(candidates[candidates.length - 1]);
+    }
   }
-  const css = markup.match(/background-image\s*:\s*url\(([^)]+)\)/i)?.[1]?.replace(/["']/g, "");
-  return css || null;
+  const css = [...markup.matchAll(/(?:background-image|background)\s*:[^;]*?url\(([^)]+)\)/gi)].map(m => m[1].replace(/[\\"']/g, "").trim());
+  found.push(...css);
+  return found.find(x => x && !/^data:image\//i.test(x) && !/^about:/i.test(x)) || null;
 }
 function safeSlug(value) {
   const slug = String(value || "").replace(/^\/+|\/+$/g, "");
