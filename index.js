@@ -107,7 +107,8 @@ export default {
         const target = new URL(raw);
         const host = target.hostname.toLowerCase();
         const allowed = host === "latanime.org" || host.endsWith(".latanime.org") ||
-          host === "tioanime.com" || host.endsWith(".tioanime.com");
+          host === "tioanime.com" || host.endsWith(".tioanime.com") ||
+          host === "anilist.co" || host.endsWith(".anilist.co");
         if (!allowed || !/^https?:$/.test(target.protocol)) return new Response("Forbidden", { status: 403 });
         const upstream = await wreqFetch(target.href, {
           session: "anime-images", browser: "chrome_149", os: "windows",
