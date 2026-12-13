@@ -13,6 +13,7 @@ import animedunyaHandler           from "./providers/animedunya.js";
 import animeonsenHandler           from "./providers/animeonsen.js";
 import anipmHandler                from "./providers/anipm.js";
 import { searchTioAnime, latestTioAnime, getTioAnimeInfo, getTioAnimeServers } from "./providers/tioanime.js";
+import { searchLatanime, latestLatanime, getLatanimeInfo, getLatanimeServers } from "./providers/latanime.js";
 import { getEpisodesResponse, getFilteredEpisodesResponse } from "./core/episode-cache.js";
 import { resolveProviders }         from "./core/episode-strategy.js";
 import { getAsync, setAsync, isFresh, mapTTL, WATCH_TTL, _CACHE_ENABLED } from "./core/smartcache.js";
@@ -100,7 +101,26 @@ export default {
       catch (e) { return json({ error: e.message }, 502); }
     }
 
-    m = path.match(/^\/map\/(\d+)\/?$/);
+        if (path === "/latanime/latest") {
+      try { return json(await latestLatanime(url.searchParams.get("page") || 1)); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    if (path === "/latanime/search") {
+      try { return json(await searchLatanime(url.searchParams.get("q") || "", url.searchParams.get("page") || 1)); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    let lm = path.match(/^\\/latanime\\/info\\/([\\w-]+)\\/?$/);
+    if (lm) {
+      try { return json(await getLatanimeInfo(lm[1])); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+    lm = path.match(/^\\/latanime\\/servers\\/([\\w-]+)\\/?$/);
+    if (lm) {
+      try { return json(await getLatanimeServers(lm[1])); }
+      catch (e) { return json({ error: e.message }, 502); }
+    }
+
+m = path.match(/^\/map\/(\d+)\/?$/);
     if (m) {
       const anilistId = m[1];
       const cacheKey  = `map:${anilistId}`;
@@ -296,6 +316,10 @@ export default {
         "/tioanime/search?q=:query",
         "/tioanime/info/:slug",
         "/tioanime/servers/:slug/:episode",
+        "/latanime/latest?page=:page",
+        "/latanime/search?q=:query&page=:page",
+        "/latanime/info/:slug",
+        "/latanime/servers/:episodeSlug",
         "/map/:anilistId",
         "/episodes/:anilistId",
         "/episodes/:provider[/:provider...]/:anilistId?map=true|false",
