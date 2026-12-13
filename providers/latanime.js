@@ -53,21 +53,20 @@ async function fetchHtml(url) {
   return response.text();
 }
 function parseCards(html) {
-  const blocks = html.match(/<article\b[\s\S]*?<\/article>/gi)
-    || html.match(/<div\b[^>]*class=["'][^"']*(?:anime|serie|ficha)[^"']*["'][^>]*>[\s\S]*?<\/div>\s*<\/div>/gi)
-    || [];
   const out = [], seen = new Set();
-  for (const block of blocks) {
-    const href = block.match(/href=["']([^"']*\/anime\/[^"'#?]+)["']/i)?.[1];
-    if (!href) continue;
+  const anchors = [...html.matchAll(/<a\b([^>]*href=["']([^"'#?]*\/anime\/[^"'#?]+)["'][^>]*)>([\s\S]*?)<\/a>/gi)];
+  for (const match of anchors) {
+    const attrs = match[1] || "", href = match[2] || "", inner = match[3] || "";
     const id = (absolute(href) || "").match(/\/anime\/([\w-]+)/i)?.[1];
     if (!id || seen.has(id)) continue;
-    const titleRaw = block.match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i)?.[1]
-      || block.match(/title=["']([^"']+)["']/i)?.[1]
-      || block.match(/alt=["']([^"']+)["']/i)?.[1] || "";
+    const titleRaw = inner.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i)?.[1]
+      || attrs.match(/(?:title|aria-label)=["']([^"']+)["']/i)?.[1]
+      || inner.match(/alt=["']([^"']+)["']/i)?.[1]
+      || inner.replace(/<img[^>]*>/gi, " ");
     const title = clean(titleRaw);
     if (!title) continue;
-    const image = block.match(/(?:data-src|data-lazy-src|src)=["']([^"']+)["']/i)?.[1];
+    const image = inner.match(/(?:data-src|data-lazy-src|src)=["']([^"']+)["']/i)?.[1]
+      || attrs.match(/data-src=["']([^"']+)["']/i)?.[1];
     seen.add(id);
     out.push({ id, title, poster: absolute(image), source: "Latanime", audio: "dub" });
   }
@@ -79,7 +78,7 @@ export async function latestLatanime(page = 1) {
   const key = "latest:" + p;
   const old = cached(key);
   if (old) return old;
-  return save(key, parseCards(await fetchHtml(BASE + "/emision?p=" + p)));
+  const html = await fetchHtml(BASE + "/animes?categoria=latino&fecha=false&genero=false&letra=false&page=" + p); return save(key, parseCards(html));
 }
 
 export async function searchLatanime(query, page = 1) {
@@ -89,7 +88,7 @@ export async function searchLatanime(query, page = 1) {
   const key = "search:" + q.toLowerCase() + ":" + p;
   const old = cached(key);
   if (old) return old;
-  return save(key, parseCards(await fetchHtml(BASE + "/buscar?q=" + encodeURIComponent(q) + "&p=" + p)));
+  let html = await fetchHtml(BASE + "/buscar?q=" + encodeURIComponent(q) + "&p=" + p); let rows = parseCards(html); if (!rows.length) { html = await fetchHtml(BASE + "/animes?categoria=latino&buscar=" + encodeURIComponent(q) + "&page=" + p); rows = parseCards(html); } return save(key, rows);
 }
 
 export async function getLatanimeInfo(id) {
