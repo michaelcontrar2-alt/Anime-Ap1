@@ -29,6 +29,16 @@ function absolute(value) {
   if (!value) return null;
   try { return new URL(value, BASE).href; } catch { return null; }
 }
+function imageFrom(markup = "") {
+  const attrs = ["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset"];
+  for (const name of attrs) {
+    const re = new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)[\"']", "i");
+    const value = markup.match(re)?.[1];
+    if (value) return value.split(",")[0].trim().split(/\\s+/)[0];
+  }
+  const css = markup.match(/background-image\\s*:\\s*url\\([\\"']?([^\\"')]+)[\\"']?\\)/i)?.[1];
+  return css || null;
+}
 async function fetchHtml(url) {
   const response = await wreqFetch(url, {
     session: "tioanime", browser: "chrome_149", os: "windows",
@@ -45,7 +55,7 @@ function parseCards(source) {
     if (!id) continue;
     const title = decode(chunk.match(/<h3[^>]*class=["'][^"']*title[^"']*["'][^>]*>([\s\S]*?)<\/h3>/i)?.[1]
       || chunk.match(/alt=["']([^"']+)["']/i)?.[1] || "");
-    const image = chunk.match(/(?:src|data-src)=["']([^"']+)["']/i)?.[1];
+    const image = imageFrom(chunk);
     if (title) result.push({ id: id.replace(/\/$/, ""), title, poster: absolute(image) });
   }
   const seen = new Set();
@@ -96,7 +106,7 @@ export async function latestTioAnime() {
     const episode = Number(href.match(/-(\d+)$/)?.[1]);
     const id = href.replace(/-\d+$/, "");
     const title = decode(chunk.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1] || "");
-    const image = chunk.match(/(?:src|data-src)=["']([^"']+)["']/i)?.[1];
+    const image = imageFrom(chunk);
     if (id && episode) result.push({ id, title, episode, preview: absolute(image) });
   }
   return setCache("latest", result.slice(0, 30));
