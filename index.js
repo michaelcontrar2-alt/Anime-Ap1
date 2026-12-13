@@ -1,3 +1,4 @@
+import { wreqFetch } from "./core/wreq.js";
 import { getMedia }                from "./core/anilist.js";
 import { mapAnimeIds }             from "./core/mapper.js";
 import mkissaHandler               from "./providers/mkissa.js";
@@ -79,6 +80,36 @@ export default {
           "Access-Control-Allow-Headers": "*",
         },
       });
+    }
+
+    if (path === "/image") {
+      try {
+        const raw = url.searchParams.get("url") || "";
+        const target = new URL(raw);
+        const host = target.hostname.toLowerCase();
+        const allowed = host === "latanime.org" || host.endsWith(".latanime.org") ||
+          host === "tioanime.com" || host.endsWith(".tioanime.com");
+        if (!allowed || !/^https?:$/.test(target.protocol)) return new Response("Forbidden", { status: 403 });
+        const upstream = await wreqFetch(target.href, {
+          session: "anime-images", browser: "chrome_149", os: "windows",
+          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149 Safari/537.36", "Referer": target.origin + "/" },
+          redirect: "follow",
+        });
+        if (!upstream.ok) return new Response("Image unavailable", { status: 502 });
+        const type = upstream.headers.get("content-type") || "";
+        if (!type.toLowerCase().startsWith("image/")) return new Response("Not an image", { status: 415 });
+        return new Response(await upstream.arrayBuffer(), {
+          status: 200,
+          headers: {
+            "Content-Type": type,
+            "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+            "X-Content-Type-Options": "nosniff",
+            "Access-Control-Allow-Origin": "*",
+          },
+        });
+      } catch (error) {
+        return new Response("Image proxy error: " + error.message, { status: 502 });
+      }
     }
 
     if (path === "/tioanime/latest") {
