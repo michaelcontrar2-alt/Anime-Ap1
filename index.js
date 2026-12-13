@@ -101,7 +101,7 @@ export default {
       catch (e) { return json({ error: e.message }, 502); }
     }
 
-        if (path === "/latanime/latest") {
+    if (path === "/latanime/latest") {
       try { return json(await latestLatanime(url.searchParams.get("page") || 1)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
@@ -109,18 +109,18 @@ export default {
       try { return json(await searchLatanime(url.searchParams.get("q") || "", url.searchParams.get("page") || 1)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    let lm = path.match(/^\\/latanime\\/info\\/([\\w-]+)\\/?$/);
-    if (lm) {
-      try { return json(await getLatanimeInfo(lm[1])); }
+    const latInfo = path.startsWith("/latanime/info/") ? path.slice("/latanime/info/".length).replace(/\\/$/, "") : "";
+    if (latInfo) {
+      try { return json(await getLatanimeInfo(latInfo)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
-    lm = path.match(/^\\/latanime\\/servers\\/([\\w-]+)\\/?$/);
-    if (lm) {
-      try { return json(await getLatanimeServers(lm[1])); }
+    const latEpisode = path.startsWith("/latanime/servers/") ? path.slice("/latanime/servers/".length).replace(/\\/$/, "") : "";
+    if (latEpisode) {
+      try { return json(await getLatanimeServers(latEpisode)); }
       catch (e) { return json({ error: e.message }, 502); }
     }
 
-m = path.match(/^\/map\/(\d+)\/?$/);
+    m = path.match(/^\/map\/(\d+)\/?$/);
     if (m) {
       const anilistId = m[1];
       const cacheKey  = `map:${anilistId}`;
