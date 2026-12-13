@@ -31,7 +31,7 @@ main{max-width:1360px;margin:auto;padding:28px 26px 100px}.hero{position:relativ
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),base=location.origin;
-let catalog=[],itemIndex=new Map(),current=null,currentEpisodes=[],serverList=[],serverIndex=-1,selectedEpisode=null,audioMode='sub',hls=null,autoTimer=null,activeFilter='all',lastSearch='',allowUserOpen=false,searchSeq=0,playSeq=0,detailSeq=0,serverReqSeq=0,catalogSeq=0,introSkipSeconds=85,outroSkipSeconds=90;let hlsNetworkRetries=0,hlsMediaRetries=0;
+let catalog=[],itemIndex=new Map(),current=null,currentEpisodes=[],serverList=[],serverIndex=-1,selectedEpisode=null,audioMode='sub',hls=null,autoTimer=null,activeFilter='all',lastSearch='',allowUserOpen=false,searchSeq=0,playSeq=0,detailSeq=0,serverReqSeq=0,catalogSeq=0,introSkipSeconds=85,outroSkipSeconds=90;
 async function api(path){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
  try{
@@ -100,65 +100,13 @@ async function openAnime(id,source){
  }catch(e){if(seq!==detailSeq)return;$('desc').textContent='No se pudo cargar el detalle: '+e.message;$('playStatus').textContent='Puedes cerrar e intentar de nuevo.';}
 }
 async function setAudioMode(mode){if(!current)return;if(mode===audioMode&&((mode==='dub'&&current.source==='Latanime')||(mode==='sub'&&current.source==='TioAnime')))return;audioMode=mode;$('subMode').classList.toggle('active',mode==='sub');$('dubMode').classList.toggle('active',mode==='dub');const wanted=mode==='dub'?'Latanime':'TioAnime';if(current.source===wanted){$('audioStatus').textContent='Esta fuente ya está seleccionada. El audio depende del episodio.';return;}const title=current.title;$('audioStatus').textContent='Buscando el mismo anime en '+wanted+'…';try{const data=await api('/'+(mode==='dub'?'latanime':'tioanime')+'/search?q='+encodeURIComponent(title));const rows=Array.isArray(data)?data:[];const key=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const exact=rows.find(x=>key(x.title)===key(title));if(!exact){$('audioStatus').textContent='No se encontró este anime en '+wanted+'. Se mantiene la fuente actual.';audioMode=current.source==='Latanime'?'dub':'sub';$('subMode').classList.toggle('active',audioMode==='sub');$('dubMode').classList.toggle('active',audioMode==='dub');return;}await openAnime(exact.id||exact.slug,wanted);}catch(e){$('audioStatus').textContent='No se pudo cambiar de fuente: '+e.message}}
-function stopPlayer(){playSeq++;clearTimeout(autoTimer);if(hls){try{hls.destroy()}catch{}hls=null}const v=$('jiruvideo');if(v){v.pause();v.removeAttribute('src');v.load()}$('playerStage').className='playerempty';$('playerStage').style.aspectRatio='16/9';$('playerStage').innerHTML='▶<br>Elige un episodio para comenzar';$('playerLabel').textContent='Selecciona un episodio';$('openSource').hidden=true;$('customControls').classList.remove('visible');$('playerNote').hidden=true}
+function stopPlayer(){playSeq++;clearTimeout(autoTimer);if(hls){try{hls.destroy()}catch{}hls=null}const v=$('jiruvideo');if(v){v.pause();v.removeAttribute('src');v.load()}$('playerStage').innerHTML='<div class="playerempty">▶<br>Elige un episodio para comenzar</div>';$('playerLabel').textContent='Selecciona un episodio';$('openSource').hidden=true;$('customControls').classList.remove('visible');$('playerNote').hidden=true}
 function showPlayerError(message){$('playerLabel').textContent='Error de reproducción';$('playStatus').textContent=message+'. Probando el siguiente servidor…';}
 function fallback(message){clearTimeout(autoTimer);showPlayerError(message);if(serverIndex<serverList.length-1){serverIndex++;playCurrent()}else{$('playerLabel').textContent='No hay más servidores';$('playStatus').textContent=message+'. Prueba otro servidor manualmente.'}}
-function mediaKind(s){
- const raw=String(s?.url||'').trim();if(!raw)return 'iframe';
- const explicit=String(s?.type||s?.mimeType||s?.mime||'').toLowerCase();
- if(/^(video|mp4|hls|application\/vnd\.apple\.mpegurl|application\/x-mpegurl|video\/mp4)/.test(explicit))return /hls|mpegurl|m3u8/.test(explicit)?'hls':'video';
- try{const path=new URL(raw).pathname.toLowerCase();if(/\.m3u8$/.test(path))return 'hls';if(/\.(mp4|webm|ogv)$/.test(path))return 'video';}catch{}
- return 'iframe';
-}
-function playCurrent(){
- if(serverIndex<0||serverIndex>=serverList.length)return;
- const seq=++playSeq;clearTimeout(autoTimer);if(hls){try{hls.destroy()}catch{}hls=null}
- hlsNetworkRetries=0;hlsMediaRetries=0;
- const s=serverList[serverIndex],url=String(s.url||'').trim(),kind=mediaKind(s);let ready=false;
- $('customControls').classList.remove('visible');$('playerNote').hidden=true;
- $('playerLabel').textContent='server'+(serverIndex+1)+' · cargando';
- $('servers').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===serverIndex));
- $('openSource').hidden=false;
- $('openSource').onclick=()=>{allowUserOpen=true;window.open(url,'_blank');allowUserOpen=false};
- $('prevServer').disabled=serverIndex<=0;$('nextServer').disabled=serverIndex>=serverList.length-1;$('retryServer').disabled=false;
- if(kind==='video'||kind==='hls'){
-  const stage=$('playerStage');stage.className='';stage.style.aspectRatio='16/9';stage.style.background='#000';
-  stage.innerHTML='<video id="jiruvideo" class="playerframe" playsinline webkit-playsinline preload="metadata" controlslist="nodownload noplaybackrate"></video>';
-  const v=$('jiruvideo');$('customControls').classList.add('visible');bindCustomControls(v);
-  const markReady=()=>{if(seq!==playSeq)return;ready=true;$('playerLabel').textContent='server'+(serverIndex+1)+' · listo';clearTimeout(autoTimer);refreshSubtitleTracks(v);updateTimeDisplay(v)};
-  v.addEventListener('error',()=>{if(seq===playSeq&&!ready)fallback('El navegador no pudo cargar el vídeo')});
-  v.addEventListener('loadedmetadata',()=>{if(seq===playSeq){refreshSubtitleTracks(v);updateTimeDisplay(v)}});
-  v.addEventListener('canplay',markReady,{once:true});
-  v.addEventListener('playing',markReady,{once:true});
-  v.addEventListener('timeupdate',()=>{if(seq!==playSeq)return;updateTimeDisplay(v);$('skipOutro').hidden=!(v.duration&&v.duration-v.currentTime<=outroSkipSeconds)});
-  v.addEventListener('ended',()=>{if(seq===playSeq)playNextEpisode()});
-  if(kind==='hls'){
-   if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=url;
-   else if(window.Hls&&Hls.isSupported()){
-    hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:60,maxBufferLength:30});
-    hls.loadSource(url);hls.attachMedia(v);
-    hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(seq===playSeq)v.play().catch(()=>{$('playerLabel').textContent='Pulsa reproducir · server'+(serverIndex+1)})});
-    hls.on(Hls.Events.ERROR,(_,data)=>{
-     if(seq!==playSeq||!data.fatal)return;
-     if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&hlsNetworkRetries<2){hlsNetworkRetries++;hls.startLoad();return}
-     if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&hlsMediaRetries<1){hlsMediaRetries++;hls.recoverMediaError();return}
-     fallback('Falló la transmisión HLS');
-    });
-   }else{fallback('Este navegador no admite HLS');return}
-  }else v.src=url;
-  autoTimer=setTimeout(()=>{if(seq===playSeq&&!ready)fallback('El vídeo no comenzó a reproducirse a tiempo')},22000);
-  if(kind==='video'||v.src) v.play().catch(()=>{$('playerLabel').textContent='Pulsa reproducir · server'+(serverIndex+1)});
- }else{
-  const stage=$('playerStage');stage.className='';stage.style.aspectRatio='16/9';stage.style.background='#000';
-  $('playerNote').hidden=false;
-  stage.innerHTML='<iframe id="jiruiframe" class="playerframe" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-  const frame=$('jiruiframe');frame.src=url;
-  frame.onload=()=>{$('playerLabel').textContent='server'+(serverIndex+1)+' · página cargada';clearTimeout(autoTimer);$('playStatus').textContent='La página del servidor abrió. Si el vídeo no aparece o queda bloqueado, prueba Siguiente servidor.'};
-  frame.onerror=()=>fallback('No se pudo abrir el servidor');
-  autoTimer=setTimeout(()=>{if(seq===playSeq&&$('playerLabel').textContent.includes('cargando'))fallback('El servidor no respondió')},22000);
- }
- $('playStatus').textContent='Servidor seleccionado: server'+(serverIndex+1)+'. Si falla, se intentará el siguiente.';
-}
+function playCurrent(){if(serverIndex<0||serverIndex>=serverList.length)return;const seq=++playSeq;clearTimeout(autoTimer);if(hls){hls.destroy();hls=null}const s=serverList[serverIndex],url=s.url;$('customControls').classList.remove('visible');$('playerNote').hidden=true;$('playerLabel').textContent='server'+(serverIndex+1)+' · cargando';$('servers').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===serverIndex));$('openSource').hidden=false;$('openSource').onclick=()=>{allowUserOpen=true;window.open(url,'_blank');allowUserOpen=false};$('prevServer').disabled=serverIndex<=0;$('nextServer').disabled=serverIndex>=serverList.length-1;$('retryServer').disabled=false;
+const direct=/\.(mp4|webm|m3u8)(?:$|[?#])/i.test(url)||s.type==='hls'||s.type==='mp4'||s.type==='video';
+if(direct){$('playerStage').innerHTML='<video id="jiruvideo" class="playerframe" playsinline webkit-playsinline preload="metadata"></video>';const v=$('jiruvideo');$('customControls').classList.add('visible');bindCustomControls(v);v.addEventListener('error',()=>{if(seq===playSeq)fallback('El navegador no pudo cargar el vídeo')});v.addEventListener('loadedmetadata',()=>{clearTimeout(autoTimer);refreshSubtitleTracks(v);updateTimeDisplay(v);},{once:true});v.addEventListener('canplay',()=>{$('playerLabel').textContent='server'+(serverIndex+1)+' · listo';clearTimeout(autoTimer);refreshSubtitleTracks(v);},{once:true});v.addEventListener('timeupdate',()=>{if(seq!==playSeq)return;updateTimeDisplay(v);if(v.duration&&v.currentTime>0&&v.duration-v.currentTime<=outroSkipSeconds)$('skipOutro').hidden=false;else $('skipOutro').hidden=true;});v.addEventListener('ended',()=>{if(seq===playSeq)playNextEpisode();});if(/\.m3u8(?:$|[?#])/i.test(url)||s.type==='hls'){if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;}else if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&seq===playSeq)fallback('Falló la transmisión HLS ('+data.type+')')});}else{fallback('Este navegador no admite HLS');return;}}else{v.src=url;}autoTimer=setTimeout(()=>{if(seq===playSeq&&$('playerLabel').textContent.includes('cargando'))fallback('El vídeo tardó demasiado en responder');},18000);v.play().catch(()=>{$('playerLabel').textContent='Pulsa reproducir · server'+(serverIndex+1)});}else{$('playerNote').hidden=false;$('playerStage').innerHTML='<iframe id="jiruiframe" class="playerframe" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"></iframe>';const frame=$('jiruiframe');frame.src=url;frame.onload=()=>{$('playerLabel').textContent='server'+(serverIndex+1)+' · cargado';clearTimeout(autoTimer)};frame.onerror=()=>fallback('No se pudo abrir el servidor');autoTimer=setTimeout(()=>{if(seq===playSeq&&$('playerLabel').textContent.includes('cargando'))fallback('El servidor no respondió');},20000);}
+$('playStatus').textContent='Servidor seleccionado: server'+(serverIndex+1)+'. Si no inicia, se probará el siguiente.'}
 function fmtTime(t){if(!Number.isFinite(t)||t<0)t=0;const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60);return h?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
 function updateTimeDisplay(v){if(!v)return;$('currentTime').textContent=fmtTime(v.currentTime);$('duration').textContent=fmtTime(v.duration);if(Number.isFinite(v.duration)&&v.duration>0)$('seekBar').value=String(Math.round(v.currentTime/v.duration*1000))}
 function refreshSubtitleTracks(v){const select=$('subtitleSelect');select.innerHTML='<option value="-1">Desactivados</option>';[...v.textTracks].forEach((track,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=track.label||track.language||('Pista '+(i+1));select.appendChild(o)});select.value='-1';[...v.textTracks].forEach(t=>t.mode='disabled')}
