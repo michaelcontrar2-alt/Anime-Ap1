@@ -82,6 +82,25 @@ export default {
       });
     }
 
+    if (path === "/anilist/catalog") {
+      try {
+        const query = `query { Page(page:1,perPage:50) { media(type:ANIME, sort:[TRENDING_DESC,POPULARITY_DESC]) { id idMal title { romaji english native } synonyms coverImage { extraLarge large } bannerImage seasonYear format episodes averageScore genres description(asHtml:false) siteUrl } } }`;
+        const upstream = await fetch("https://graphql.anilist.co", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "AnimeNova/1.0" },
+          body: JSON.stringify({ query }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!upstream.ok) throw new Error(`AniList HTTP ${upstream.status}`);
+        const payload = await upstream.json();
+        const media = payload?.data?.Page?.media;
+        if (!Array.isArray(media)) throw new Error("AniList returned an invalid catalog");
+        return json(media, 200);
+      } catch (e) {
+        return json({ error: "AniList catalog unavailable", detail: e.message }, 502);
+      }
+    }
+
     if (path === "/image") {
       try {
         const raw = url.searchParams.get("url") || "";
