@@ -173,7 +173,7 @@ async function loadServers(ep){
   serverList=(data.servers||[]).filter(s=>s.url&&/^https?:\\/\\//i.test(s.url)&&isDirectMedia(s));
   $('servers').innerHTML=serverList.map((s,i)=>'<button data-index="'+i+'">server'+(i+1)+'</button>').join('');
   $('servers').querySelectorAll('button').forEach(b=>b.onclick=()=>{serverIndex=Number(b.dataset.index);playCurrent();});
-  $('playStatus').textContent=serverList.length?serverList.length+' servidores disponibles':'No se encontraron servidores para este episodio.';
+  $('playStatus').textContent=serverList.length?serverList.length+' enlaces directos disponibles':'No hay enlaces HLS/MP4 directos para este episodio. Las fuentes que solo ofrecen páginas externas se omiten.';if(!serverList.length){$('playerLabel').textContent='Sin fuente directa';$('playerStage').innerHTML='<div class=\"playerempty\">No encontramos un enlace de vídeo directo compatible. AnimeNova no abrirá páginas externas ni reproductores con anuncios.</div>';}
   if(serverList.length){serverIndex=0;playCurrent();}
  }catch(e){
   if(seq!==serverReqSeq||owner!==current)return;
