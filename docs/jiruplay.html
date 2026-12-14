@@ -149,9 +149,9 @@ function isDirectMedia(server){
  const url=String(server?.url||"");
  if(["hls","mp4","video","webm"].includes(String(server?.type||"").toLowerCase()))return true;
  try{
-  const parsed=new URL(url);
-  return /\\.(m3u8|mp4|webm|mov|m4v)$/i.test(parsed.pathname) ||
-    /(?:^|[&?])(?:type|format|mime)=?(?:hls|mp4|video|application\\/vnd\\.apple\\.mpegurl)/i.test(parsed.search);
+  const parsed=new URL(url),path=parsed.pathname.toLowerCase();
+  return /\.(m3u8|mp4|webm|mov|m4v)$/.test(path) ||
+    /(?:^|[&?])(?:type|format|mime)=(?:hls|mp4|video)(?:&|$)/i.test(parsed.search);
  }catch{return false}
 }
 function playCurrent(){if(serverIndex<0||serverIndex>=serverList.length)return;const seq=++playSeq;clearTimeout(autoTimer);if(hls){hls.destroy();hls=null}const s=serverList[serverIndex],url=s.url;$('customControls').classList.remove('visible');$('playerNote').hidden=true;$('playerLabel').textContent='server'+(serverIndex+1)+' · cargando';$('servers').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===serverIndex));$('openSource').hidden=true;$('openSource').onclick=null;$('prevServer').disabled=serverIndex<=0;$('nextServer').disabled=serverIndex>=serverList.length-1;$('retryServer').disabled=false;
