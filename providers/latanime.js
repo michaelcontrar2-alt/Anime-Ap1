@@ -36,17 +36,30 @@ function absolute(value) {
   try { return value ? new URL(value, BASE).href : null; } catch { return null; }
 }
 function imageFrom(markup = "") {
-  const allowed = new Set(["data-src","data-lazy-src","data-original","data-image","data-lazy","src","data-srcset","srcset","data-poster","data-thumb"]);
-  const re = /\b([a-z-]+)\s*=\s*(["'])(.*?)\2/gi;
+  const attrs = [];
+  const re = /\\b([a-z-]+)\\s*=\\s*(["'])(.*?)\\2/gi;
   let match;
-  while ((match = re.exec(markup))) {
-    if (!allowed.has(match[1].toLowerCase())) continue;
-    const value = match[3].trim();
-    if (!value) continue;
-    return value.split(",")[0].trim().split(/\s+/)[0];
+  while ((match = re.exec(markup))) attrs.push([match[1].toLowerCase(), match[3].trim()]);
+  const preferred = ["data-src", "data-lazy-src", "data-original", "data-image", "data-lazy", "data-poster", "data-thumb", "data-srcset", "srcset", "src"];
+  function valid(raw, isSet = false) {
+    if (!raw) return null;
+    const candidates = isSet ? raw.split(",").map(x => x.trim().split(/\\s+/)[0]) : [raw.trim()];
+    for (let value of candidates) {
+      value = value.replace(/^['"]|['"]$/g, "").replace(/&amp;/g, "&").replace(/\\\\\\//g, "/");
+      if (!value || /^(data:|blob:|javascript:|about:)/i.test(value) || /^(#|\\s*$)/.test(value)) continue;
+      if (/^(https?:)?\\/\\//i.test(value) || value.startsWith("/")) return value;
+    }
+    return null;
   }
-  const css = markup.match(/background-image\s*:\s*url\(([^)]+)\)/i)?.[1]?.replace(/["']/g, "");
-  return css || null;
+  for (const name of preferred) {
+    for (const [attr, value] of attrs) {
+      if (attr !== name) continue;
+      const found = valid(value, name.includes("srcset"));
+      if (found) return found;
+    }
+  }
+  const css = markup.match(/background-image\\s*:\\s*url\\(([^)]+)\\)/i)?.[1]?.replace(/["']/g, "");
+  return valid(css) || null;
 }
 function safeSlug(value) {
   const slug = String(value || "").replace(/^\/+|\/+$/g, "");
