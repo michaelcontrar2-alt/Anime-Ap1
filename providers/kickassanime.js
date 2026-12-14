@@ -260,6 +260,7 @@ export async function getEpisodes(anilistId, ctx = {}) {
       title:      series.title,
       source:     "kaa",
       matchScore: Number(series.score.toFixed(3)),
+      locales:    Array.isArray(showInfo.locales) ? showInfo.locales : series.locales,
     },
     episodes: { sub, dub },
   };
