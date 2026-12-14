@@ -47,7 +47,7 @@ function imageFrom(markup = "") {
     for (let value of candidates) {
       value = value.replace(/^['"]|['"]$/g, "").replace(/&amp;/g, "&").replace(/\\\//g, "/");
       if (!value || /^(data:|blob:|javascript:|about:)/i.test(value) || /^(#|\s*$)/.test(value)) continue;
-      if (/^(https?:)?\/\//i.test(value) || value.startsWith("/")) return value;
+      if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("//") || value.startsWith("/")) return value;
     }
     return null;
   }
