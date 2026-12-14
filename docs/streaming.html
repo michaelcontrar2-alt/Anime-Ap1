@@ -10,7 +10,7 @@
 <main id="home"><section class="hero"><div class="heroBg" id="heroBg"></div><div class="heroContent"><div class="eyebrow">ANIMENOVA · STREAMING EXPERIENCE</div><h1 id="heroTitle">Tu próxima historia comienza aquí.</h1><div class="meta" id="heroMeta">Catálogo anime</div><p id="heroDesc">Descubre miles de historias, explora temporadas y encuentra tu próximo anime favorito.</p><button class="primary" id="heroExplore">▶ Explorar</button><button class="secondary" id="heroAdd">＋ Mi lista</button></div></section>
 <div class="search"><input id="search" placeholder="Buscar anime por nombre…" autocomplete="off"><button class="primary" id="searchBtn">Buscar</button></div><div class="filters" id="filters"><button class="chip active" data-sort="TRENDING_DESC">Tendencias</button><button class="chip" data-sort="POPULARITY_DESC">Populares</button><button class="chip" data-sort="SCORE_DESC">Mejor valorados</button><button class="chip" data-sort="START_DATE_DESC">Temporada</button></div>
 <section class="section" id="catalog"><div class="sectionHead"><h2>✦ Tendencias para ti</h2><small id="catalogStatus">Cargando…</small></div><div class="grid" id="catalogGrid"></div></section><section class="section" id="more"><div class="sectionHead"><h2>✧ Explorar anime</h2><small id="moreStatus">Selección ampliada</small></div><div class="grid" id="moreGrid"></div><div style="text-align:center;margin-top:18px"><button class="navbtn" id="moreBtn">Cargar más títulos ↓</button></div></section><section class="section"><div class="sectionHead"><h2>♡ Mi lista</h2><small>Guardado en este perfil</small></div><div class="grid" id="listGrid"></div></section></main>
-<div class="overlay" id="detailOverlay"><div class="modal"><button class="close" id="closeDetail">×</button><div class="detail"><img id="detailCover" alt=""><div><h2 id="detailTitle"></h2><div class="meta" id="detailMeta"></div><p id="detailDesc">Cargando…</p><button class="primary" id="addList">＋ Añadir a mi lista</button></div></div><h3 style="font:700 16px 'Space Grotesk'">Proveedores de reproducción</h3><div class="tabs" id="providerTabs"></div><div class="languageBar"><label for="languageSelect">IDIOMA DE AUDIO</label><select id="languageSelect"><option value="es-419">Español latino</option><option value="es-ES">Español de España</option><option value="en">Inglés</option><option value="pt-BR">Portugués brasileño</option><option value="ja-sub">Japonés (subtitulado)</option><option value="ko">Coreano</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option><option value="sub-es">Audio japonés · subtítulos español</option></select><small id="languageStatus">Se buscará en todos los proveedores.</small></div><div class="episodes" id="episodeList"></div><div class="player"><div class="playerHead"><strong><svg class="inlineIcon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg> ANIMENOVA PLAYER</strong><span id="playerLabel">Selecciona episodio</span></div><div class="stage idle" id="playerStage"><div class="playerPrompt"><span class="bigPlay"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"></path></svg></span><strong>Tu reproducción comienza aquí</strong><small>Selecciona un episodio para cargar las fuentes</small></div></div><div class="note">Los enlaces se consultan en la API. La disponibilidad y el audio dependen de cada proveedor.</div></div><div class="status" id="playStatus">Selecciona un episodio para consultar servidores.</div><div class="servers" id="serverList"></div></div></div>
+<div class="overlay" id="detailOverlay"><div class="modal"><button class="close" id="closeDetail">×</button><div class="detail"><img id="detailCover" alt=""><div><h2 id="detailTitle"></h2><div class="meta" id="detailMeta"></div><p id="detailDesc">Cargando…</p><button class="primary" id="addList">＋ Añadir a mi lista</button></div></div><h3 style="font:700 16px 'Space Grotesk'">Proveedores de reproducción</h3><div class="tabs" id="providerTabs"></div><div class="languageBar"><label for="languageSelect">IDIOMA DE AUDIO</label><select id="languageSelect"><option value="es-419">Español latino · confirmado</option><option value="es-ES">Español de España · confirmado</option><option value="en">Inglés · confirmado</option><option value="dub">Doblaje · idioma sin confirmar</option><option value="sub">Subtitulado · idioma sin confirmar</option></select><small id="languageStatus">Se buscará en todos los proveedores.</small></div><div class="episodes" id="episodeList"></div><div class="player"><div class="playerHead"><strong><svg class="inlineIcon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg> ANIMENOVA PLAYER</strong><span id="playerLabel">Selecciona episodio</span></div><div class="stage idle" id="playerStage"><div class="playerPrompt"><span class="bigPlay"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"></path></svg></span><strong>Tu reproducción comienza aquí</strong><small>Selecciona un episodio para cargar las fuentes</small></div></div><div class="note">Los enlaces se consultan en la API. La disponibilidad y el audio dependen de cada proveedor.</div></div><div class="status" id="playStatus">Selecciona un episodio para consultar servidores.</div><div class="servers" id="serverList"></div></div></div>
 <div class="overlay profileOverlay" id="profileOverlay"><div class="profilePanel"><h2>¿Quién está viendo?</h2><p style="color:var(--muted);font-size:11px">Selecciona tu perfil de AnimeNova</p><div class="profiles" id="profiles"></div><div class="profileForm"><input id="newProfile" maxlength="18" placeholder="Nombre del perfil"><button class="primary" id="createProfile">＋ Crear perfil</button></div></div></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),PROVIDERS=[["mkissa","Mkissa"],["reanime","ReAnime"],["anikoto","AniKoto"],["animegg","AnimeGG"],["animenosub","AnimeNoSub"],["anizone","AniZone"],["aniwaves","AniWaves"],["senshi","Senshi"],["kaa","KAA"],["animedunya","AnimeDunya"],["animeonsen","AnimeOnsen"],["anipm","AniPM"]];
@@ -34,43 +34,135 @@ function profileInit(){try{profiles=JSON.parse(localStorage.getItem("an_nova_pro
 function avatarIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"></path></svg>'}
 function profileSync(){$("activeName").textContent=activeProfile.name;$("activeAvatar").innerHTML=avatarIcon()}
 function profileRender(){$("profiles").innerHTML=profiles.map(p=>'<button class="profile" data-id="'+esc(p.id)+'"><span class="avatar">'+avatarIcon()+'</span><span>'+esc(p.name)+'</span></button>').join("");$("profiles").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{activeProfile=profiles.find(p=>p.id===b.dataset.id);profileSave();profileSync();$("profileOverlay").classList.remove("show");renderList()})}
-async function openDetail(id){selected=items.find(m=>m.id===id);if(!selected){toast("Anime no encontrado");return}$("detailOverlay").classList.add("show");$("detailTitle").textContent=title(selected);$("detailCover").src=cover(selected);$("detailMeta").textContent=[selected.seasonYear,selected.format,selected.averageScore?selected.averageScore/10+" ★":""].filter(Boolean).join(" · ");$("detailDesc").textContent=(selected.description||"Sin sinopsis").replace(/<[^>]*>/g," ").slice(0,500);$("providerTabs").innerHTML=PROVIDERS.map(p=>'<button class="tab '+(p[0]===provider?'active':'')+'" data-provider="'+p[0]+'">'+p[1]+'</button>').join("");$("providerTabs").querySelectorAll("[data-provider]").forEach(b=>b.onclick=()=>{provider=b.dataset.provider;loadEpisodes()});$("serverList").innerHTML="";$("episodeList").innerHTML="";await loadEpisodes()}
-const LANGUAGE_MAP={"es-419":{audio:"dub",aliases:["latino","latam","es-419","español latino","spanish latin"],generic:true,label:"Español latino"},"es-ES":{audio:"dub",aliases:["es-es","castellano","españa","spanish spain"],generic:false,label:"Español de España"},"en":{audio:"dub",aliases:["english","inglés","en-us","en-gb"],generic:false,label:"Inglés"},"pt-BR":{audio:"dub",aliases:["português","portugues","brasil","pt-br"],generic:false,label:"Portugués brasileño"},"ja-sub":{audio:"sub",aliases:["japanese","japonés","japones","日本語"],generic:true,label:"Japonés subtitulado"},"ko":{audio:"dub",aliases:["korean","coreano","한국어"],generic:false,label:"Coreano"},"fr":{audio:"dub",aliases:["french","francés","frances","français"],generic:false,label:"Francés"},"it":{audio:"dub",aliases:["italian","italiano","italiano"],generic:false,label:"Italiano"},"de":{audio:"dub",aliases:["german","alemán","aleman","deutsch"],generic:false,label:"Alemán"},"sub-es":{audio:"sub",aliases:["spanish subtitles","sub español","subtitulado español"],generic:true,label:"Audio japonés · subtítulos español"}};
-function episodeLanguage(ep){return String([ep.language,ep.lang,ep.audioLanguage,ep.dubLanguage,ep.subtitleLanguage,ep.audio,ep.type,ep.title,ep.name,ep.server].filter(Boolean).join(" ")).toLowerCase()}
-function languageMatch(ep,choice){const hay=episodeLanguage(ep);return choice.aliases.some(a=>hay.includes(a))}
-async function loadEpisodes(){
+async async function openDetail(id){selected=items.find(m=>m.id===id);if(!selected){toast("Anime no encontrado");return}$("detailOverlay").classList.add("show");$("detailTitle").textContent=title(selected);$("detailCover").src=cover(selected);$("detailMeta").textContent=[selected.seasonYear,selected.format,selected.averageScore?selected.averageScore/10+" ★":""].filter(Boolean).join(" · ");$("detailDesc").textContent=(selected.description||"Sin sinopsis").replace(/<[^>]*>/g," ").slice(0,500);$("providerTabs").innerHTML=PROVIDERS.map(p=>'<button class="tab '+(p[0]===provider?'active':'')+'" data-provider="'+p[0]+'">'+p[1]+'</button>').join("");$("providerTabs").querySelectorAll("[data-provider]").forEach(b=>b.onclick=()=>{provider=b.dataset.provider;loadEpisodes(provider)});$("serverList").innerHTML="";$("episodeList").innerHTML="";await loadEpisodes()}
+const LANGUAGE_MAP={
+ "es-419":{audio:"dub",aliases:["es-419","es_419","latino","latam","spanish latin","latin spanish","español latino"],strict:true,label:"Español latino"},
+ "es-ES":{audio:"dub",aliases:["es-es","es_es","castellano","españa","spanish spain","español de españa"],strict:true,label:"Español de España"},
+ "en":{audio:"dub",aliases:["en-us","en-gb","english","inglés","ingles"],strict:true,label:"Inglés"},
+ "dub":{audio:"dub",aliases:[],strict:false,label:"Doblaje · idioma sin confirmar"},
+ "sub":{audio:"sub",aliases:[],strict:false,label:"Subtitulado · idioma sin confirmar"}
+};
+function languageText(value){
+ const parts=[];
+ const add=v=>{if(v==null)return;if(Array.isArray(v)){v.forEach(add);return}if(typeof v==="object"){["language","lang","locale","audioLanguage","subtitleLanguage","name","label","code"].forEach(k=>add(v[k]));return}parts.push(String(v))};
+ add(value);return parts.join(" ").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+}
+function languageMatch(ep,meta,choice){
+ const fields={language:ep?.language,lang:ep?.lang,audioLanguage:ep?.audioLanguage,audio_language:ep?.audio_language,dubLanguage:ep?.dubLanguage,dub_language:ep?.dub_language,subtitleLanguage:ep?.subtitleLanguage,subtitle_language:ep?.subtitle_language,locale:ep?.locale,locales:ep?.locales,languages:ep?.languages};
+ const hay=languageText([fields,meta]);
+ return choice.aliases.some(a=>hay.includes(a.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
+}
+async function loadEpisodes(providerId=provider){
  if(!selected)return;
- const seq=++watchSeq;stopVideo();$("episodeList").innerHTML="";$("serverList").innerHTML="";
- playerState("Buscando proveedores con el idioma elegido…",true);
+ provider=providerId||provider;
+ const seq=++watchSeq;stopVideo();serverItems=[];serverAttempted.clear();
+ $("episodeList").innerHTML="";$("serverList").innerHTML="";
+ $("providerTabs").querySelectorAll("[data-provider]").forEach(b=>b.classList.toggle("active",b.dataset.provider===provider));
  const choice=LANGUAGE_MAP[$("languageSelect").value]||LANGUAGE_MAP["es-419"];
  audio=choice.audio;
- $("languageStatus").textContent="Buscando "+choice.label+" en los 12 proveedores…";
- $("playStatus").textContent="Comprobando disponibilidad por idioma…";
- const checks=await Promise.all(PROVIDERS.map(async p=>{
-  try{const r=await fetch("/episodes/"+encodeURIComponent(p[0])+"/"+selected.id,{signal:AbortSignal.timeout(18000),cache:"no-store"});const data=await r.json();const entry=data&&data[p[0]];if(!r.ok||!entry||entry.error)return null;const list=entry.episodes&&Array.isArray(entry.episodes[choice.audio])?entry.episodes[choice.audio]:[];if(!list.length)return null;const explicit=list.filter(ep=>languageMatch(ep,choice));if(explicit.length)return {provider:p[0],name:p[1],list:explicit,verified:true};if(choice.generic)return {provider:p[0],name:p[1],list,verified:false};return null}catch(e){return null}
- }));
- if(seq!==watchSeq)return;
- const available=checks.filter(Boolean);
- $("providerTabs").innerHTML=available.map(p=>'<button class="tab" data-provider="'+p.provider+'">'+esc(p.name)+(p.verified?'':' · idioma sin confirmar')+'</button>').join("");
- if(!available.length){$("providerTabs").innerHTML="";$("playStatus").textContent="No encontramos ese idioma en los proveedores disponibles."; $("languageStatus").textContent="No hay una fuente confirmada para "+choice.label+". Prueba otro idioma.";playerState("No hay episodios disponibles en "+choice.label);$("episodeList").innerHTML='<div class="empty">Ningún proveedor informó episodios compatibles con este idioma. No se iniciará un audio diferente.</div>';return}
- let current=available.find(p=>p.provider===provider)||available[0];provider=current.provider;
- const renderProvider=p=>{
-  provider=p.provider;
-  $("providerTabs").querySelectorAll("[data-provider]").forEach(b=>b.classList.toggle("active",b.dataset.provider===provider));
-  $("playStatus").textContent=p.list.length+" episodios · "+p.name;
-  $("languageStatus").textContent=p.verified?"Idioma confirmado por los datos del proveedor.":"El proveedor ofrece doblaje/subtitulado, pero no identifica el idioma exacto.";
+ $("languageStatus").textContent="Consultando "+PROVIDERS.find(p=>p[0]===provider)?.[1]+"…";
+ $("playStatus").textContent="Buscando episodios en "+provider+"…";
+ playerState("Consultando proveedor…",true);
+ try{
+  const r=await fetch("/episodes/"+encodeURIComponent(provider)+"/"+selected.id,{signal:AbortSignal.timeout(12000),cache:"no-store"});
+  let data={};try{data=await r.json()}catch{}
+  if(seq!==watchSeq)return;
+  const entry=data&&data[provider];
+  if(!r.ok||!entry||entry.error)throw Error(entry?.error||data?.error||"El proveedor respondió HTTP "+r.status);
+  const all=Array.isArray(entry.episodes?.[choice.audio])?entry.episodes[choice.audio]:[];
+  if(!all.length)throw Error(choice.audio==="dub"?"Este proveedor no informó episodios doblados.":"Este proveedor no informó episodios subtitulados.");
+  const meta=entry.meta||entry.metadata||entry;
+  const verified=choice.strict?all.filter(ep=>languageMatch(ep,meta,choice)):all;
+  if(!verified.length){
+   $("languageStatus").textContent="Idioma no confirmado por el proveedor.";
+   $("playStatus").textContent="No hay coincidencias verificadas para "+choice.label+".";
+   playerState("No se pudo confirmar el idioma");
+   $("episodeList").innerHTML='<div class="empty">El proveedor solo informa que es doblaje; no identifica español latino. Cambia a “Doblaje · idioma sin confirmar” para revisar sus episodios manualmente.</div>';
+   return;
+  }
+  $("languageStatus").textContent=choice.strict?"Idioma confirmado en los metadatos del proveedor.":"El idioma exacto no está identificado; verifica el audio antes de continuar.";
+  $("playStatus").textContent=verified.length+" episodios · "+(choice.strict?"idioma confirmado":"idioma sin confirmar");
+  $("episodeList").innerHTML=verified.map((ep,i)=>'<button class="episode" data-index="'+i+'">EP '+esc(ep.number)+(ep.title?' · '+esc(ep.title):'')+'</button>').join("");
+  $("episodeList").querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>{const ep=verified[Number(b.dataset.index)];$("episodeList").querySelectorAll(".episode").forEach(x=>x.classList.toggle("active",x===b));loadWatch(ep)});
   playerState("Selecciona un episodio");
-  $("episodeList").innerHTML=p.list.map((ep,i)=>'<button class="episode" data-index="'+i+'">EP '+esc(ep.number)+(ep.title?' · '+esc(ep.title):'')+'</button>').join("");
-  $("episodeList").querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>{const ep=p.list[Number(b.dataset.index)];$("episodeList").querySelectorAll(".episode").forEach(x=>x.classList.toggle("active",x===b));loadWatch(ep)});
- };
- $("providerTabs").querySelectorAll("[data-provider]").forEach(b=>b.onclick=()=>renderProvider(available.find(p=>p.provider===b.dataset.provider)));
- renderProvider(current);
-}async function loadWatch(ep){const seq=++watchSeq;stopVideo();playerState("Resolviendo fuente…",true);$("playerLabel").textContent="Preparando reproducción";$("playStatus").textContent="Conectando con "+provider+"…";try{const path="/"+String(ep.id||"").replace(/^\/+/,"");const r=await fetch(path,{signal:AbortSignal.timeout(20000),cache:"no-store"});let data={};try{data=await r.json()}catch{}if(seq!==watchSeq)return;if(!r.ok||data.error){if(r.status===403&&data.captcha)throw Error("El proveedor solicita verificación. Cambia de fuente.");throw Error(data.error||"El proveedor no pudo resolver este episodio (HTTP "+r.status+")")}const raw=[...(Array.isArray(data.streams)?data.streams:[]),...(Array.isArray(data.sources)?data.sources:[])];let streams=raw.map(s=>{const rawUrl=s.url||s.src||s.file||s.link||s.embed||s.sourceUrl||"";const url=s.extractedUrl||rawUrl;const extType=String(s.extractedType||"").toLowerCase();const declared=String(s.type||"").toLowerCase();const type=extType||(/\.m3u8(?:$|[?#])/i.test(url)?"hls":/\.mp4(?:$|[?#])/i.test(url)?"mp4":/\.webm(?:$|[?#])/i.test(url)?"mp4":(declared==="player"||declared==="embed"||!/\.m3u8|\.mp4|\.webm/i.test(url))?"embed":declared);return {...s,url,type,server:s.server||s.name||s.sourceName||"Fuente"}});if(data.stream_url)streams.unshift({url:data.stream_url,type:"hls",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});if(data.url||data.src)streams.unshift({url:data.url||data.src,type:data.type||"hls",server:data.server||"Fuente principal"});if(Array.isArray(data.embeds))streams.push(...data.embeds.map(s=>({url:s.url||s.embed,type:"embed",server:s.name||s.type||"Externo"})));const seen=new Set();streams=streams.filter(s=>s.url&&/^https?:\/\//i.test(s.url)&&!seen.has(s.url)&&seen.add(s.url));if(!streams.length)throw Error("El proveedor no entregó enlaces de vídeo válidos");serverItems=streams;serverAttempted.clear();$("serverList").innerHTML=streams.map((s,i)=>'<button class="server" data-server="'+i+'">server'+(i+1)+' · '+esc(s.server||s.name||s.type||"Fuente")+'</button>').join("");$("serverList").querySelectorAll("[data-server]").forEach(b=>b.onclick=()=>startServer(Number(b.dataset.server)));$("playStatus").textContent=streams.length+" fuente(s) encontradas";startServer(0)}catch(e){if(seq!==watchSeq)return;playerState(e.message,false,true);$("playStatus").textContent=e.message;$("playerLabel").textContent="No se pudo iniciar"}}
+ }catch(e){
+  if(seq!==watchSeq)return;
+  $("languageStatus").textContent="No se pudo consultar "+provider+".";
+  $("playStatus").textContent=e.message;
+  $("episodeList").innerHTML='<div class="empty">'+esc(e.message)+'<br>Prueba otro proveedor desde las pestañas.</div>';
+  playerState(e.message,false,true);
+ }
+}
+async function loadWatch(ep){
+ const seq=++watchSeq;stopVideo();playerState("Resolviendo fuente…",true);
+ $("playerLabel").textContent="Preparando reproducción";$("playStatus").textContent="Conectando con "+provider+"…";
+ try{
+  const path="/"+String(ep.id||"").replace(/^\\/+/, "");
+  if(path==="/")throw Error("Este episodio no contiene una ruta de reproducción válida.");
+  const r=await fetch(path,{signal:AbortSignal.timeout(25000),cache:"no-store"});
+  let data={};try{data=await r.json()}catch{}
+  if(seq!==watchSeq)return;
+  if(!r.ok||data.error)throw Error(data.error||"El proveedor no pudo resolver el episodio (HTTP "+r.status+")");
+  const raw=[...(Array.isArray(data.streams)?data.streams:[]),...(Array.isArray(data.sources)?data.sources:[])];
+  const candidates=raw.map(s=>{
+   const url=s.extractedUrl||s.url||s.src||s.file||s.link||s.embed||s.sourceUrl||"";
+   const declared=String(s.extractedType||s.type||"").toLowerCase();
+   const type=/\\.m3u8(?:$|[?#])/i.test(url)?"hls":/\\.(mp4|webm)(?:$|[?#])/i.test(url)?"mp4":(["hls","m3u8","mp4","video"].includes(declared)?declared:"embed");
+   return {...s,url,type,server:s.server||s.name||s.sourceName||"Fuente"};
+  });
+  if(data.stream_url)candidates.unshift({url:data.stream_url,type:/\\.m3u8(?:$|[?#])/i.test(data.stream_url)?"hls":"auto",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});
+  if(data.url||data.src)candidates.unshift({url:data.url||data.src,type:data.type||"auto",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});
+  if(Array.isArray(data.embeds))candidates.push(...data.embeds.map(s=>({url:s.url||s.embed,type:"embed",server:s.name||s.type||"Externo"})));
+  const seen=new Set();
+  serverItems=candidates.filter(s=>s.url&&/^https?:\\/\\//i.test(s.url)&&!seen.has(s.url)&&seen.add(s.url));
+  if(!serverItems.length)throw Error("El proveedor no entregó enlaces de vídeo válidos.");
+  serverAttempted.clear();
+  $("serverList").innerHTML=serverItems.map((s,i)=>'<button class="server" data-server="'+i+'">server'+(i+1)+' · '+esc(s.server||s.type||"Fuente")+'</button>').join("");
+  $("serverList").querySelectorAll("[data-server]").forEach(b=>b.onclick=()=>startServer(Number(b.dataset.server)));
+  $("playStatus").textContent=serverItems.length+" fuentes encontradas · intentando la primera";
+  startServer(0);
+ }catch(e){
+  if(seq!==watchSeq)return;
+  $("playerLabel").textContent="No se pudo iniciar";
+  $("playStatus").textContent=e.message;
+  playerState(e.message,false,true);
+ }
+}
 let serverAttempted=new Set(),playerTimer=null;
 function playerState(message,loading=false,error=false){clearTimeout(playerTimer);$("playerStage").classList.add("idle");$("playerStage").innerHTML=loading?'<div class="playerLoading"><span class="loaderRing"></span><strong>'+esc(message||"Cargando…")+'</strong><small>Conectando con el servidor</small></div>':error?'<div class="playerError"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"></path><path d="M12 9v5m0 3h.01"></path></svg><strong>Esta fuente no pudo iniciar</strong><small>'+esc(message||"Prueba otra fuente disponible.")+'</small></div>':'<div class="playerPrompt"><span class="bigPlay"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"></path></svg></span><strong>'+esc(message||"Selecciona un episodio")+'</strong></div>'}
 function stopVideo(){clearTimeout(playerTimer);if(hls){hls.destroy();hls=null}const v=$("streamVideo");if(v){v.pause();v.removeAttribute("src");v.load()}}
 function fallbackServer(current,reason){clearTimeout(playerTimer);const next=serverItems.findIndex((_,i)=>!serverAttempted.has(i));if(next>=0){$("playStatus").textContent="Cambiando automáticamente a server"+(next+1);startServer(next,true)}else{playerState(reason||"No hay más fuentes disponibles.",false,true);$("playStatus").textContent=reason||"No se pudo reproducir";$("playerLabel").textContent="Fuentes agotadas"}}
-function startServer(i,automatic=false){if(!automatic)serverAttempted.clear();if(serverAttempted.has(i))return;serverAttempted.add(i);stopVideo();const s=serverItems[i];if(!s)return;$("playerStage").classList.remove("idle");$("serverList").querySelectorAll(".server").forEach((b,n)=>b.classList.toggle("active",n===i));$("playerLabel").textContent="server"+(i+1)+" · "+(s.server||s.name||s.type||"reproducción");const url=s.url;const type=String(s.type||"").toLowerCase();const direct=/\.(m3u8|mp4|webm)(?:$|[?#])/i.test(url)||["hls","mp4","video","m3u8"].includes(type);$("playerStage").innerHTML=direct?'<video id="streamVideo" controls playsinline webkit-playsinline preload="metadata"></video><div class="playerLoading" id="playerLoading"><span class="loaderRing"></span><strong>Conectando vídeo…</strong></div>':'<iframe id="streamFrame" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="playerLoading" id="playerLoading"><span class="loaderRing"></span><strong>Abriendo reproductor externo…</strong></div>';const hide=()=>{const l=$("playerLoading");if(l)l.classList.add("hidden");clearTimeout(playerTimer)};playerTimer=setTimeout(()=>fallbackServer(i,"La fuente tardó demasiado en responder."),16000);if(direct){const v=$("streamVideo");v.onplaying=hide;v.onloadedmetadata=hide;v.onwaiting=()=>{const l=$("playerLoading");if(l)l.classList.remove("hidden")};v.onerror=()=>fallbackServer(i,"El formato o el servidor rechazó la reproducción.");if(/\.m3u8(?:$|[?#])/i.test(url)||type==="hls"||type==="m3u8"){if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=url;v.load()}else if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:60,maxBufferLength:30});hls.on(Hls.Events.MANIFEST_PARSED,()=>{hide();v.play().catch(()=>{})});hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fallbackServer(i,"Error HLS: "+d.details)});hls.loadSource(url);hls.attachMedia(v)}else fallbackServer(i,"Este navegador no admite este formato de vídeo.")}else{v.src=url;v.load()}v.play().catch(()=>{})}else{const frame=$("streamFrame");frame.onload=hide;frame.onerror=()=>fallbackServer(i,"El reproductor externo no respondió.");frame.src=url}}
+function startServer(i,automatic=false){
+ if(!automatic)serverAttempted.clear();
+ if(serverAttempted.has(i)||!serverItems[i])return;
+ serverAttempted.add(i);stopVideo();
+ const s=serverItems[i],url=s.url,type=String(s.type||"").toLowerCase();
+ const direct=type!=="embed"&&(/\\.(m3u8|mp4|webm)(?:$|[?#])/i.test(url)||["hls","mp4","video","m3u8"].includes(type));
+ $("playerStage").classList.remove("idle");
+ $("serverList").querySelectorAll(".server").forEach((b,n)=>b.classList.toggle("active",n===i));
+ $("playerLabel").textContent="server"+(i+1)+" · "+(s.server||s.type||"reproducción");
+ $("playerStage").innerHTML=direct?'<video id="streamVideo" controls playsinline webkit-playsinline preload="metadata"></video><div class="playerLoading" id="playerLoading"><span class="loaderRing"></span><strong>Conectando vídeo…</strong></div>':'<iframe id="streamFrame" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="playerLoading" id="playerLoading"><span class="loaderRing"></span><strong>Abriendo reproductor externo…</strong></div>';
+ const hide=()=>{const l=$("playerLoading");if(l)l.classList.add("hidden");clearTimeout(playerTimer)};
+ playerTimer=setTimeout(()=>fallbackServer(i,"La fuente no comenzó a reproducir en 25 segundos."),25000);
+ if(direct){
+  const v=$("streamVideo");
+  v.onplaying=()=>{hide();$("playStatus").textContent="Reproduciendo · server"+(i+1)};
+  v.onloadedmetadata=()=>{const l=$("playerLoading");if(l)l.querySelector("strong").textContent="Vídeo cargado; iniciando…"};
+  v.onerror=()=>fallbackServer(i,"El formato o el servidor rechazó la reproducción.");
+  if(/\\.m3u8(?:$|[?#])/i.test(url)||type==="hls"||type==="m3u8"){
+   if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=url;v.load()}
+   else if(window.Hls&&Hls.isSupported()){
+    hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:90,maxBufferLength:30});
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fallbackServer(i,"Error HLS: "+d.details)});
+    hls.loadSource(url);hls.attachMedia(v);
+   }else fallbackServer(i,"Este navegador no admite HLS.");
+  }else{v.src=url;v.load()}
+  v.play().catch(()=>{});
+ }else{
+  const frame=$("streamFrame");frame.onload=hide;frame.onerror=()=>fallbackServer(i,"El reproductor externo no respondió.");frame.src=url;
+ }
+}
 $("closeDetail").onclick=()=>{$("detailOverlay").classList.remove("show");watchSeq++;stopVideo()};$("detailOverlay").onclick=e=>{if(e.target===$("detailOverlay"))$("closeDetail").click()};
 $("languageSelect").onchange=()=>{if(selected)loadEpisodes()};
 $("searchBtn").onclick=search;$("search").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
