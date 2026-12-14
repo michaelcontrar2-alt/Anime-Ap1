@@ -44,13 +44,13 @@ const LANGUAGE_MAP={
 };
 function languageText(value){
  const parts=[];
- const add=v=>{if(v==null)return;if(Array.isArray(v)){v.forEach(add);return}if(typeof v==="object"){["language","lang","locale","audioLanguage","subtitleLanguage","name","label","code"].forEach(k=>add(v[k]));return}parts.push(String(v))};
- add(value);return parts.join(" ").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const add=v=>{if(v==null)return;if(Array.isArray(v)){v.forEach(add);return}if(typeof v==="object"){["language","lang","locale","locales","languages","audioLanguage","audio_language","dubLanguage","subtitleLanguage","subtitle_language","name","label","code"].forEach(k=>add(v[k]));return}parts.push(String(v))};
+ add(value);return parts.join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
 function languageMatch(ep,meta,choice){
  const fields={language:ep?.language,lang:ep?.lang,audioLanguage:ep?.audioLanguage,audio_language:ep?.audio_language,dubLanguage:ep?.dubLanguage,dub_language:ep?.dub_language,subtitleLanguage:ep?.subtitleLanguage,subtitle_language:ep?.subtitle_language,locale:ep?.locale,locales:ep?.locales,languages:ep?.languages};
  const hay=languageText([fields,meta]);
- return choice.aliases.some(a=>hay.includes(a.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
+ return choice.aliases.some(a=>hay.includes(a.normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
 }
 async function loadEpisodes(providerId=provider){
  if(!selected)return;
@@ -97,7 +97,7 @@ async function loadWatch(ep){
  const seq=++watchSeq;stopVideo();playerState("Resolviendo fuente…",true);
  $("playerLabel").textContent="Preparando reproducción";$("playStatus").textContent="Conectando con "+provider+"…";
  try{
-  const path="/"+String(ep.id||"").replace(/^\\/+/, "");
+  const path="/"+String(ep.id||"").replace(/^\/+/, "");
   if(path==="/")throw Error("Este episodio no contiene una ruta de reproducción válida.");
   const r=await fetch(path,{signal:AbortSignal.timeout(25000),cache:"no-store"});
   let data={};try{data=await r.json()}catch{}
@@ -107,14 +107,14 @@ async function loadWatch(ep){
   const candidates=raw.map(s=>{
    const url=s.extractedUrl||s.url||s.src||s.file||s.link||s.embed||s.sourceUrl||"";
    const declared=String(s.extractedType||s.type||"").toLowerCase();
-   const type=/\\.m3u8(?:$|[?#])/i.test(url)?"hls":/\\.(mp4|webm)(?:$|[?#])/i.test(url)?"mp4":(["hls","m3u8","mp4","video"].includes(declared)?declared:"embed");
+   const type=/\.m3u8(?:$|[?#])/i.test(url)?"hls":/\.(mp4|webm)(?:$|[?#])/i.test(url)?"mp4":(["hls","m3u8","mp4","video"].includes(declared)?declared:"embed");
    return {...s,url,type,server:s.server||s.name||s.sourceName||"Fuente"};
   });
-  if(data.stream_url)candidates.unshift({url:data.stream_url,type:/\\.m3u8(?:$|[?#])/i.test(data.stream_url)?"hls":"auto",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});
+  if(data.stream_url)candidates.unshift({url:data.stream_url,type:/\.m3u8(?:$|[?#])/i.test(data.stream_url)?"hls":"auto",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});
   if(data.url||data.src)candidates.unshift({url:data.url||data.src,type:data.type||"auto",server:data.server||"Fuente principal",subtitles:data.subtitles||[]});
   if(Array.isArray(data.embeds))candidates.push(...data.embeds.map(s=>({url:s.url||s.embed,type:"embed",server:s.name||s.type||"Externo"})));
   const seen=new Set();
-  serverItems=candidates.filter(s=>s.url&&/^https?:\\/\\//i.test(s.url)&&!seen.has(s.url)&&seen.add(s.url));
+  serverItems=candidates.filter(s=>s.url&&/^https?:\/\//i.test(s.url)&&!seen.has(s.url)&&seen.add(s.url));
   if(!serverItems.length)throw Error("El proveedor no entregó enlaces de vídeo válidos.");
   serverAttempted.clear();
   $("serverList").innerHTML=serverItems.map((s,i)=>'<button class="server" data-server="'+i+'">server'+(i+1)+' · '+esc(s.server||s.type||"Fuente")+'</button>').join("");
