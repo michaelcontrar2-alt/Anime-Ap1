@@ -16,6 +16,8 @@ const STATIC = {
   "/jiruplay/": { file: "docs/anime-stream.html", mime: "text/html" },
   "/anime-stream": { file: "docs/anime-stream.html", mime: "text/html" },
   "/anime-stream/": { file: "docs/anime-stream.html", mime: "text/html" },
+  "/latanime-server5": { file: "docs/latanime-server5.html", mime: "text/html" },
+  "/latanime-server5/": { file: "docs/latanime-server5.html", mime: "text/html" },
   "/streaming": { file: "docs/streaming.html", mime: "text/html" },
   "/streaming/": { file: "docs/streaming.html", mime: "text/html" },
   "/docs": { file: "docs/index.html", mime: "text/html" },
