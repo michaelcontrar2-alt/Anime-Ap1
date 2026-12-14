@@ -37,17 +37,17 @@ function absolute(value) {
 }
 function imageFrom(markup = "") {
   const attrs = [];
-  const re = /\\b([a-z-]+)\\s*=\\s*(["'])(.*?)\\2/gi;
+  const re = /\b([a-z-]+)\s*=\s*(["'])(.*?)\2/gi;
   let match;
   while ((match = re.exec(markup))) attrs.push([match[1].toLowerCase(), match[3].trim()]);
   const preferred = ["data-src", "data-lazy-src", "data-original", "data-image", "data-lazy", "data-poster", "data-thumb", "data-srcset", "srcset", "src"];
   function valid(raw, isSet = false) {
     if (!raw) return null;
-    const candidates = isSet ? raw.split(",").map(x => x.trim().split(/\\s+/)[0]) : [raw.trim()];
+    const candidates = isSet ? raw.split(",").map(x => x.trim().split(/\s+/)[0]) : [raw.trim()];
     for (let value of candidates) {
-      value = value.replace(/^['"]|['"]$/g, "").replace(/&amp;/g, "&").replace(/\\\\\\//g, "/");
-      if (!value || /^(data:|blob:|javascript:|about:)/i.test(value) || /^(#|\\s*$)/.test(value)) continue;
-      if (/^(https?:)?\\/\\//i.test(value) || value.startsWith("/")) return value;
+      value = value.replace(/^['"]|['"]$/g, "").replace(/&amp;/g, "&").replace(/\\\//g, "/");
+      if (!value || /^(data:|blob:|javascript:|about:)/i.test(value) || /^(#|\s*$)/.test(value)) continue;
+      if (/^(https?:)?\/\//i.test(value) || value.startsWith("/")) return value;
     }
     return null;
   }
@@ -58,7 +58,7 @@ function imageFrom(markup = "") {
       if (found) return found;
     }
   }
-  const css = markup.match(/background-image\\s*:\\s*url\\(([^)]+)\\)/i)?.[1]?.replace(/["']/g, "");
+  const css = markup.match(/background-image\s*:\s*url\(([^)]+)\)/i)?.[1]?.replace(/["']/g, "");
   return valid(css) || null;
 }
 function safeSlug(value) {
