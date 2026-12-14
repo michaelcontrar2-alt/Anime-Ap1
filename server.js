@@ -14,6 +14,8 @@ const STATIC = {
   "/": { file: "docs/landing.html", mime: "text/html" },
   "/jiruplay": { file: "docs/jiruplay.html", mime: "text/html" },
   "/jiruplay/": { file: "docs/jiruplay.html", mime: "text/html" },
+  "/streaming": { file: "docs/streaming.html", mime: "text/html" },
+  "/streaming/": { file: "docs/streaming.html", mime: "text/html" },
   "/docs": { file: "docs/index.html", mime: "text/html" },
   "/style.css": { file: "docs/style.css", mime: "text/css" },
   "/logo.svg": { file: "docs/logo.svg", mime: "image/svg+xml" },
