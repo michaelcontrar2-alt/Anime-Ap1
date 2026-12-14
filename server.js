@@ -60,7 +60,7 @@ async function nodeToRequest(req) {
 const server = http.createServer(async (req,res) => {
   console.log(`→ ${req.method} ${req.url}`);
   const pathname = req.url.split("?")[0];
-  if (req.method === "GET" && pathname === "/") return serveStatic(res,{file:"",mime:"text/html",animeNova:true});
+  if (req.method === "GET" && pathname === "/") return serveStatic(res, STATIC["/"]);
   const staticEntry = STATIC[pathname];
   if (req.method === "GET" && staticEntry) return serveStatic(res,staticEntry);
   try {
