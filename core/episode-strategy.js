@@ -70,7 +70,7 @@ function orderEpisodeFields(data) {
 
 async function safe(label, fn) {
   try   { return { ok: true,  data: orderEpisodeFields(await fn()) }; }
-  catch (e) { console.error(`[ep:${label}]`, e.message); return { ok: false, error: e.message, stack: e.stack }; }
+  catch (e) { console.warn(`[ep:${label}]`, e.message); return { ok: false, error: e.message }; }
 }
 
 const PROVIDER_ALIASES = {
