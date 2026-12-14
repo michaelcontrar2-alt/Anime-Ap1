@@ -11,9 +11,11 @@ const BASE = process.env.BASE_PATH ?? "";
 const API_VERSION = "2.3";
 const __dir = dirname(fileURLToPath(import.meta.url));
 const STATIC = {
-  "/": { file: "docs/landing.html", mime: "text/html" },
-  "/jiruplay": { file: "docs/jiruplay.html", mime: "text/html" },
-  "/jiruplay/": { file: "docs/jiruplay.html", mime: "text/html" },
+  "/": { file: "docs/anime-stream.html", mime: "text/html" },
+  "/jiruplay": { file: "docs/anime-stream.html", mime: "text/html" },
+  "/jiruplay/": { file: "docs/anime-stream.html", mime: "text/html" },
+  "/anime-stream": { file: "docs/anime-stream.html", mime: "text/html" },
+  "/anime-stream/": { file: "docs/anime-stream.html", mime: "text/html" },
   "/streaming": { file: "docs/streaming.html", mime: "text/html" },
   "/streaming/": { file: "docs/streaming.html", mime: "text/html" },
   "/docs": { file: "docs/index.html", mime: "text/html" },
